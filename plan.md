@@ -18,7 +18,7 @@ Atualizado em 01/12/2026. Esta rodada planeja a experiência visual e a jogabili
 | FC-111 | Corrigir Bento.docx e pontuação | P1 | `src/ui/`, `src/core/scoring.js`, `src/data/cases*`, QA de Referências | FC-107 | TLAC em um clique, resultado NS1 revelado após teste, DSF com um nome, conversa contabilizada, nota 0–100 sem negativos, Referências PT/EN verificadas e produção atualizada | Concluído |
 | FC-112 | Dar clareza ao primeiro atendimento | P1 | Capa, chegada, conversa e confirmação de conduta | FC-101 | Quatro de cinco estreantes iniciam, conversam e chegam à decisão sem ajuda | Planejado |
 | FC-113 | Reorganizar a tela do balcão por contexto | P1 | Cena, controles touch, conversa e HUD | FC-112 | Rosto, última fala e próxima ação legíveis nos três formatos abaixo | Planejado |
-| FC-114 | Dar continuidade à conversa e às tarefas | P1 | Chat, voz, TLAC, computador e DSF | FC-113 | Jogador retoma o diálogo e conclui o encaminhamento após cada interrupção | Parcial |
+| FC-114 | Dar continuidade à conversa e às tarefas | P1 | Chat, voz, TLAC, computador e DSF | FC-113 | Jogador retoma o diálogo e conclui o encaminhamento após cada interrupção | Concluído |
 | FC-115 | Dar identidade visual à farmácia | P2 | Balcão, materiais, luz e interfaces | FC-104, FC-113 | Par comparável de capturas aprovado em desktop e celular | Planejado |
 | FC-116 | Transformar o relatório em aprendizado para o replay | P2 | Desfecho, relatório e treino | FC-114 | Jogador explica a nota e identifica uma ação concreta para a próxima partida | Planejado |
 
@@ -108,3 +108,5 @@ Checkpoint 01/12/2026 — Versão 1.4.0 publicada. Computador mantém foco dentr
 Checkpoint 01/12/2026 — FC-114: QA na versão 1.4.0 publicada concluiu o percurso de teste, consulta ao resultado, DSF salva, retorno e encaminhamento no DNS desktop e na Vercel em viewport 390×844. No DNS, três perguntas receberam resposta escrita com rota de voz simulada indisponível; QA Chromium confirmou cancelamento das duas falas anteriores e fallback. Foco, teclado e axe passaram para TLAC, DSF e decisão em desktop/celular, PT/EN. O teste de celular foi simulado em Chromium; nenhum aparelho Android estava conectado ao ADB. Aceite em aparelho físico permanece pendente.
 
 Checkpoint 01/12/2026 — No DNS de produção, o computador recebeu foco ao abrir, manteve o foco no painel por Shift+Tab e devolveu o foco ao botão de origem ao fechar por Escape. ADB continua sem aparelho conectado; o aceite em celular físico permanece pendente.
+
+Checkpoint 01/12/2026 — FC-114 concluído tecnicamente: três perguntas sucessivas no DNS com narração ativada receberam respostas e registraram eventos de reprodução e pausa. Junto aos testes com áudio indisponível, fluxo completo, foco e acessibilidade já registrados, isso cobre a continuidade prevista. Aceite visual em aparelho físico continua independente, ainda sem aparelho conectado.
