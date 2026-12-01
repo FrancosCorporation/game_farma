@@ -16,7 +16,7 @@
 // catálogo, sem repetir) — chamada com o contexto pós-caso (ver previewAfter no
 // store), então combo_3/combo_5 acendem no mesmo atendimento que os atinge.
 
-const usouBulario = (r) => (r.breakdown || []).some((m) => m.metrica === 'bulario' && m.pontos > 0);
+const usouBulario = (r) => r.consultaBulario === true;
 const executouTeste = (r) => (r.breakdown || []).some((m) => m.metrica === 'teste_rapido' && m.pontos > 0);
 const nota = (r) => Number(r.total || 0);
 

@@ -1,5 +1,9 @@
 const KEY = 'farmacheck:dsf:v1';
 
+export function clearSavedDsf(storage = localStorage) {
+  storage.removeItem(KEY);
+}
+
 export function listSavedDsf(storage = localStorage) {
   try {
     const value = JSON.parse(storage.getItem(KEY) || '[]');

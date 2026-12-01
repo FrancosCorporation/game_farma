@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { existsSync } from 'node:fs';
 
 const URL = process.argv[2] || 'http://127.0.0.1:4173/';
 const viewports = [
   { name: 'desktop', width: 1280, height: 800, isMobile: false },
   { name: 'mobile', width: 390, height: 844, isMobile: true },
+  { name: 'mobile landscape', width: 844, height: 390, isMobile: true },
 ];
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true,
+  ...(existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}),
+});
 
 try {
   for (const viewport of viewports) {
@@ -19,6 +23,12 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+    });
+    page.on('response', (response) => {
+      if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`);
+    });
 
     await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForFunction(() => document.documentElement.dataset.capaPronta === '1', null, { timeout: 8000 });
@@ -43,6 +53,16 @@ try {
       .analyze();
     assert.deepEqual(axe.violations.map((violation) => violation.id), [], `${viewport.name} references axe violations`);
 
+    assert.ok(await page.evaluate(() => {
+      const layer = (id) => Number(getComputedStyle(document.getElementById(id)).zIndex);
+      return layer('refs') > layer('capa');
+    }), 'references are painted above the inert cover');
+    await page.locator('.refs-panel').evaluate((panel) => { panel.scrollTop = panel.scrollHeight; });
+    assert.equal(await close.evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }), true, 'Close receives pointer input above the cover');
+
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.getElementById('refs').hidden);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'capa-refs', 'Escape restores focus to the trigger');
@@ -54,6 +74,15 @@ try {
     assert.equal(await page.locator('.refs-stamp').count(), 3, 'all bibliography entries keep their pending review label');
     await close.click();
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'capa-refs', 'Close button restores focus to the trigger');
+    await page.locator('#capa-iniciar').click();
+    await page.waitForFunction(() => document.getElementById('menu').hidden === false);
+    await page.locator('#btn-menu-capa').click();
+    await trigger.click();
+    await assertModalContent(page, dialog, 'References', 'Close', 'Credits', 'Bibliography', 'Pending PO validation', 'triggers');
+    await page.mouse.click(2, 2);
+    await page.waitForFunction(() => document.getElementById('refs').hidden);
+    await page.locator('#capa-iniciar').click();
+    await page.waitForFunction(() => document.getElementById('menu').hidden === false);
     assert.deepEqual(errors, [], `${viewport.name} page errors`);
 
     console.log(`PASS ${viewport.name} ${viewport.width}x${viewport.height}: content PT/EN, modal focus, Escape, close, axe`);

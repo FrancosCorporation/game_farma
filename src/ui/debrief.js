@@ -7,7 +7,7 @@ import { t as defaultTranslate } from './i18n.js';
 const MAX_BY_METRIC = {
   queixa_principal: 20,
   sinais_alarme: 20,
-  bulario: 10,
+  conduta_correta: 10,
   teste_rapido: 20,
   dsf: 30,
 };
@@ -80,14 +80,19 @@ export function renderDebriefPanel({
     }
     if (registration) {
       if (registration.practice) {
+        lines.push(`<p class="dyn-line">${translate('debrief.practicePoints')}</p>`);
         lines.push(`<p class="dyn-line text-amber-200">${translate('debrief.practice')}</p>`);
       } else {
         const multiplier = registration.mult || 1;
-        lines.push(`<p class="dyn-line">${translate('debrief.comboGanho')} ${result.total} × ${multiplier.toFixed(1)} = <b class="text-teal-300">${registration.ganhos}</b> ${translate('hud.pontos')}</p>`);
+        lines.push(`<p class="dyn-line">${translate('debrief.pointsAdded')} <b class="text-teal-300">${registration.ganhos}</b> · ${translate('debrief.comboGanho')} ${result.total} × ${multiplier.toFixed(1)}</p>`);
       }
       const rank = rankInfo(points);
-      lines.push(`<p class="dyn-line text-slate-400">${translate('menu.meta.rank')} <b>${rank.atual}</b>${
-        rank.proximo ? ` → ${rank.proximo} · ${rank.faltam} ${translate('menu.meta.para')}` : ` · ${translate('menu.meta.max')}`}</p>`);
+      const rankProgress = rank.proximo
+        ? translate('debrief.rankRemaining')
+          .replace('{points}', String(rank.faltam))
+          .replace('{rank}', translate(`rank.${rank.proximo}`))
+        : translate('menu.meta.max');
+      lines.push(`<p class="dyn-line text-slate-400">${translate('menu.meta.rank')} <b>${translate(`rank.${rank.atual}`)}</b> · ${translate('debrief.accumulatedPoints').replace('{points}', String(Number(points) || 0))} · ${rankProgress}</p>`);
       if (!registration.practice && registration.comboQuebrou) {
         lines.push(`<p class="dyn-line text-red-300">${translate('debrief.comboQuebrou')}</p>`);
       } else if (!registration.practice && registration.combo >= 2) {

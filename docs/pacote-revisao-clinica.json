@@ -19,17 +19,17 @@
     {
       "file": "src/data/cases.js",
       "scope": "Canonical Portuguese cases, facts, requested products and expected outcomes.",
-      "sha256": "cf0d2e0bd61d6c7275fbaab24dc7102252eaffb2ab6d03195fd54ecc9ea24b41"
+      "sha256": "6807ee3360d9aa60b79af0281594385e649bbaab4310d19818925d5c1656a0c8"
     },
     {
       "file": "src/data/cases.en.js",
       "scope": "English overlays applied by localizeCase().",
-      "sha256": "c594ca0ded302cf23051d6baeb17174b2b834bf66902b22f1ecbae4e1efbc6ea"
+      "sha256": "0a2a262746e10f24055665f58c502a8035f2bf813b7454548fb462918b77dbf7"
     },
     {
       "file": "src/core/factGate.js",
       "scope": "Question classification and fact reveal rules.",
-      "sha256": "d304a38b9ede2eb9d99b44a0f956c602a441a25e3e10365f80296713683fc86e"
+      "sha256": "cae45e51c86d86dc12ae56d02239e16065596116c210004d671213da6755efd9"
     },
     {
       "file": "src/core/hiddenFactGuard.js",
@@ -39,12 +39,12 @@
     {
       "file": "src/ai/patientReply.js",
       "scope": "Patient response construction and deterministic fallback.",
-      "sha256": "47ab8deb4f7088481b5d6074e9ffb1f55975c8371893f233acf461826189c549"
+      "sha256": "311c61a32672096e41a1c3ce4ae47abace2deaf933c89e9ab41733787352d269"
     },
     {
       "file": "src/core/scoring.js",
       "scope": "Disposition, contraindication, rapid-test and DSF scoring.",
-      "sha256": "2410cdd1adf244e1171ec8c8ec6972f79f3eb0ea545238255c2bcfb717d7f264"
+      "sha256": "d83d8c601967d550114aead6b454d2c591111ea15b650c360be591313f854250"
     },
     {
       "file": "src/core/testeRapidoMessage.js",
@@ -54,27 +54,27 @@
     {
       "file": "src/core/game.js",
       "scope": "Application flow that records case actions and scoring inputs.",
-      "sha256": "9cc30ea660eb94fdf6fcc98abf7c0a07a3e88b26724018c2fdcfda3f5cc0f27c"
+      "sha256": "a5e295f990fc8a6ab893764e7ec274eefaea484c29cfefb9167781d9d6423a91"
     },
     {
       "file": "src/ui/bulario.js",
       "scope": "Visible package-insert panel.",
-      "sha256": "7fdaa191aa2c68837addd92256c3b0dec8f611ad7ccf2d76578393928e7158a1"
+      "sha256": "5587dc38fe5368667a03145bde072d18711d35f6e79eccf147c19045e939303f"
     },
     {
       "file": "src/ui/tlac.js",
       "scope": "Visible rapid-test flow.",
-      "sha256": "638fc6f40bea0eeebfc4aa50362183bc0cde8fa9fb84397185271ff02e8b766b"
+      "sha256": "cf35950e5c05113fe164025a31aa26550397ba361f4067f47a52c2d47b403928"
     },
     {
       "file": "src/ui/dsf.js",
       "scope": "Visible DSF form, quick entries and in-game saved output.",
-      "sha256": "a3ad74fc07d071895d0406efb1be9500c2ebf26cea8c87119658bb740e40b7b9"
+      "sha256": "c82cb9f993ed68bcddee91b054a67cd6001b8909da753382bb5f22cca5a57f56"
     },
     {
       "file": "src/ui/i18n.js",
       "scope": "Visible PT/EN clinical and educational interface strings.",
-      "sha256": "447aedcd3f630e1aa7c3eb5924b47a0581c7419232e26ff18968e0358c6b75e1"
+      "sha256": "478efa300bea5035990884d4de92f1cba5a2f55ab1a0c6f6dfbb3fdd054b1d15"
     }
   ],
   "visibleClinicalStrings": {
@@ -121,8 +121,8 @@
       "dsf.rapida.retorno": "Orientei reavaliação se os sintomas piorarem e procura imediata de urgência se surgirem sinais de alarme.",
       "debrief.reprovado": "REPROVADO — dispensou item contraindicado (",
       "debrief.testePerdidoPre": "Teste rápido indicado (",
-      "debrief.testePerdidoPos": ") e não executado (−30).",
-      "debrief.dsf": "DSF ausente ou incompleta: registre avaliação, achados e conduta para os 30 pontos."
+      "debrief.testePerdidoPos": ") e não executado: 0 de 20 pontos nesse item.",
+      "debrief.dsf": "DSF ausente ou incompleta: registre avaliação, recusa do item pedido e encaminhamento para receber os 30 pontos."
     },
     "en": {
       "guide.steps": "Talk to the patient and investigate the complaint. Consult the computer, use the rapid test when indicated, and choose a course of action. The report explains the outcome.",
@@ -167,8 +167,8 @@
       "dsf.rapida.retorno": "Advised reassessment if symptoms worsen and immediate urgent care if warning signs appear.",
       "debrief.reprovado": "FAILED — dispensed a contraindicated item (",
       "debrief.testePerdidoPre": "Rapid test indicated (",
-      "debrief.testePerdidoPos": ") but not performed (−30).",
-      "debrief.dsf": "Statement missing or incomplete: record assessment, findings and conduct for all 30 points."
+      "debrief.testePerdidoPos": ") but not performed: 0 of 20 points for this item.",
+      "debrief.dsf": "Statement missing or incomplete: record assessment, refusal of the requested item and referral to earn all 30 points."
     }
   },
   "cases": [
@@ -5822,7 +5822,7 @@
           "encaminhar": {
             "desfecho": "bom",
             "titulo": "A triagem que mudou o atendimento",
-            "texto": "Você não dispensou Sonrisal. Investigou a febre, a mialgia e as manchas após a dipirona, realizou o teste de triagem NS1 e orientou hidratação, sinais de alarme e avaliação em UBS ou serviço de urgência conforme a triagem. Registrou a conduta na DSF; o resultado do teste, por si só, não determina a gravidade."
+            "texto": "Você não dispensou Sonrisal e encaminhou Mariana para avaliação clínica. O relatório mostra as perguntas, o teste rápido, as orientações e o registro que você efetivamente concluiu."
           }
         },
         "quickQuestions": [
@@ -5882,7 +5882,7 @@
         "rapidTest": {
           "indicado": true,
           "tipo": "Dengue NS1",
-          "resultado": null
+          "resultado": "positivo"
         },
         "dsf": {
           "condutaCorreta": "Recusei o Sonrisal (AAS contraindicado na suspeita de dengue), orientei hidratação e sinais de alarme e encaminhei para avaliação clínica em UBS ou serviço de urgência conforme a triagem",
@@ -6118,7 +6118,7 @@
           "encaminhar": {
             "desfecho": "bom",
             "titulo": "The triage that changed the encounter",
-            "texto": "You did not dispense Sonrisal. You investigated fever, muscle pain and the rash after dipirona, performed the NS1 screening test and advised hydration, warning signs and assessment in primary care or an emergency service according to triage. You recorded the conduct in the DSF; the test result alone does not determine severity."
+            "texto": "You did not dispense Sonrisal and referred Mariana for clinical assessment. The report shows the questions, rapid test, guidance and documentation you actually completed."
           }
         },
         "quickQuestions": [
@@ -6178,7 +6178,7 @@
         "rapidTest": {
           "indicado": true,
           "tipo": "Dengue NS1",
-          "resultado": null
+          "resultado": "positive"
         },
         "dsf": {
           "condutaCorreta": "I refused Sonrisal (ASA contraindicated in suspected dengue), advised hydration and warning signs, and referred her for clinical assessment at primary care or an emergency service according to triage",

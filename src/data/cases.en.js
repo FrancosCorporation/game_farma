@@ -561,7 +561,7 @@ carla_dengue: {
     medicacao_hoje: { rotulo: 'Took dipirona (temporary relief) and developed a rash on the neck', falaLeiga: 'I took dipirona for the fever and the pain, it eased for a while... but then these red spots showed up here on my neck.', gatilho: '(medicine|medication|dipirona|spot|rash|took)', segredo: '(dipirona|red spots|rash)' },
     reacao_dipirona: { rotulo: 'Neck rash after dipirona; relationship unconfirmed', falaLeiga: 'Red spots appeared on my neck after taking dipirona. I do not know if it was a reaction to the medicine.' },
   },
-  testeRapido: { tipo: 'Dengue NS1', resultado: null },
+  testeRapido: { tipo: 'Dengue NS1', resultado: 'positive' },
   dsf: {
     condutaCorreta: 'I refused Sonrisal (ASA contraindicated in suspected dengue), advised hydration and warning signs, and referred her for clinical assessment at primary care or an emergency service according to triage',
     encaminhamento: 'Primary care or emergency service according to warning signs and clinical assessment; medical assessment and blood count requested',
@@ -580,7 +580,7 @@ carla_dengue: {
   consequencias: {
     vender: { desfecho: 'grave', titulo: 'The hurried Sonrisal sale', texto: 'Mariana took Sonrisal and returned to her shift without assessment. ASA increases bleeding risk when dengue is suspected. The chance to screen for warning signs, advise hydration and refer her for clinical assessment was missed.' },
     sugerir: { desfecho: 'grave', titulo: 'Relief without assessment', texto: 'You replaced Sonrisal with paracetamol and advised fluids, but did not refer Mariana for clinical assessment. Fever can ease before the higher-risk phase; she needed screening for warning signs and return advice.' },
-    encaminhar: { desfecho: 'bom', titulo: 'The triage that changed the encounter', texto: 'You did not dispense Sonrisal. You investigated fever, muscle pain and the rash after dipirona, performed the NS1 screening test and advised hydration, warning signs and assessment in primary care or an emergency service according to triage. You recorded the conduct in the DSF; the test result alone does not determine severity.' },
+    encaminhar: { desfecho: 'bom', titulo: 'The triage that changed the encounter', texto: 'You did not dispense Sonrisal and referred Mariana for clinical assessment. The report shows the questions, rapid test, guidance and documentation you actually completed.' },
   },
   chips: [
     { label: 'What do you feel?', q: 'Tell me exactly what you are feeling?' },

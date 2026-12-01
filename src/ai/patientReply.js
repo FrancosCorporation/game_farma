@@ -62,5 +62,6 @@ export async function generatePatientReply({
     || (caseDef.id === 'carla_dengue' && forbiddenMarianaReply(output))) {
     output = templateReply(caseDef, knowledge, newFacts, evasions, question);
   }
+  if (caseDef.id === 'carla_dengue') output = output.replace(/\best[oô]mato\b/gi, 'estômago');
   return output;
 }

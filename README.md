@@ -118,6 +118,44 @@ Docker de 1,4 GB, use `GAME_FARMA_QA_CANDIDATE_IMAGE=game_farma:latest npm run q
 O modo `GAME_FARMA_QA_CANDIDATE_FIXTURE=YES` testa somente as guardas do ciclo com
 imagens mínimas de fixture.
 
+## Failover na Vercel
+
+A cópia serverless da versão atual está em `https://gamefarma.vercel.app`. O projeto
+Vercel é `francoscorporations-projects/game_farma`; `vercel.json` conserva o build
+Vite, as rotas Node explícitas em `api/` e os healthchecks. O adaptador reutiliza
+`handleRequest` de `server/index.mjs`, e a execução standalone/Docker continua
+inalterada.
+
+Variáveis configuradas no projeto Vercel para Production e Preview:
+
+- `NVIDIA_API_KEY`: segredo do backend, adicionado com `vercel env add --sensitive`;
+- `LLAMA_BASE_URL=http://127.0.0.1:1/v1`: falha rápida do primário local inexistente,
+  permitindo o fallback NVIDIA;
+- `VITE_DISABLE_TTS_API=1`: usa os clipes locais e `speechSynthesis` no navegador,
+  sem solicitar o endpoint de voz que só existe no servidor Docker.
+
+O host `francoscorporation.ddns.net` e o registro No-IP não mudam. No Caddy,
+`/game/ufggame/*` usa `game_farma:4174` como primário e `gamefarma.vercel.app:443`
+como contingência. O healthcheck `/healthz`, `lb_policy first` e as tentativas de
+conexão fazem a troca quando o container local está parado. `X-Farma-Original-Host`
+preserva a origem pública através dos dois proxies; a chave NVIDIA nunca vai para
+esse cabeçalho nem para o navegador. Para reativar o primário local, publique o
+checkout atual pelo fluxo Docker; imagens anteriores ao suporte de
+`X-Farma-Original-Host` não devem ser reiniciadas como primárias dessa rota.
+
+Antes de publicar, rode `npm run test:vercel-adapter`, `npm run qa:http-server` e
+`npm run build`. O empacotador gera os índices Docker/Vercel e reúne os chunks das
+duas variantes e da release anterior em ambos os builds. `public/assets/` contém os
+artefatos gerados usados nessa união; não os substitua por arquivos manuais. Se o
+ambiente remoto criar um hash novo, incorpore-o a essa pasta e refaça o build Docker
+antes do failback. Valide os arquivos referenciados pelos dois índices nos dois
+upstreams com cache desabilitado.
+
+Com o CLI autenticado e o diretório vinculado, `npx vercel@68.0.0 deploy --prod --yes`
+cria a release e só então atualiza o alias de Production. O limite de LLM em memória
+é por instância serverless, não global; em uma exposição de maior tráfego, configure
+também Vercel WAF/rate limiting e limites de gasto do provedor.
+
 ## Verificações
 
 ```bash

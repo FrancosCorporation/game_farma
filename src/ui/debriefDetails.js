@@ -12,6 +12,8 @@ export function buildDebriefDetails(result, caseDef, { t, domainLabel }) {
     add(`${t('debrief.reprovado')}${caseDef.contraindicado?.motivo || t('bulario.contraindicado')}).`, 'text-red-400 font-semibold');
   if (result.testeRapidoPerdido)
     add(`${t('debrief.testePerdidoPre')}${caseDef.testeRapido?.tipo}${t('debrief.testePerdidoPos')}`, 'text-amber-300');
+  if (result.condutaCorreta === false && !result.reprovado && !result.arboviroseNaoEncaminhada)
+    add(t('debrief.condutaIncorreta'), 'text-amber-300');
   if (result.arboviroseNaoEncaminhada)
     add(t('debrief.arbovirose'), 'text-red-400');
   if (result.orientacaoInadequada)
@@ -22,7 +24,7 @@ export function buildDebriefDetails(result, caseDef, { t, domainLabel }) {
 
   if (!result.missedDomains.length && !result.missedRed.length && !result.criticals.length
     && !result.reprovado && !result.testeRapidoPerdido && !result.arboviroseNaoEncaminhada
-    && !result.orientacaoInadequada && !result.marcacoesIncorretas?.length && result.dsfOk)
+    && !result.orientacaoInadequada && !result.marcacoesIncorretas?.length && result.dsfOk && result.condutaCorreta !== false)
     add(t('debrief.perfeito'), 'text-teal-300');
 
   return details;

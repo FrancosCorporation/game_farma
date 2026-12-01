@@ -1,6 +1,6 @@
 // Browser regression for the TLAC result renderer and untrusted case text.
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -41,14 +41,23 @@ try {
   }
   assert.equal(ready, true, 'Vite or the configured dev server responds for TLAC browser regression');
 
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true,
+    ...(existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}),
+  });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await context.addInitScript(() => localStorage.setItem('farmacheck:sfx-volume', '0'));
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') pageErrors.push(message.text());
+    if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:'))
+      pageErrors.push(message.text());
+  });
+  page.on('response', (response) => {
+    if (response.status() < 400) return;
+    const url = new URL(response.url());
+    if (url.pathname === '/api/llm/primary/models' || url.pathname === '/v1/audio/speech') return;
+    pageErrors.push(`HTTP ${response.status()}: ${response.url()}`);
   });
 
   await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded', timeout: 90000 });
@@ -106,6 +115,7 @@ try {
   const payload = '<img id="tlac-injected" src=x onerror="window.__tlacXss=1">';
   const expectedText = `POSITIVO ${payload}`.toUpperCase();
   await page.evaluate((value) => {
+    window.__farmacheck.game.case.id = 'qa_tlac';
     window.__farmacheck.game.case.testeRapido = {
       indicado: true,
       tipo: 'browser QA',
@@ -114,7 +124,7 @@ try {
   }, payload);
   await page.locator('#btn-hud-tlac').click();
   await page.waitForFunction(() => document.getElementById('tlac')?.hidden === false);
-  for (let i = 0; i < 4; i++) await page.locator('#tlac-passos button[data-passo]').click();
+  await page.locator('#tlac-passos button[data-passo]').click();
   await page.waitForFunction(() => document.getElementById('tlac-resultado')?.hidden === false, null, {
     timeout: 10000,
     polling: 50,
@@ -138,6 +148,25 @@ try {
   await page.locator('#btn-tlac-fechar').click();
 
   await page.evaluate(() => {
+    window.__farmacheck.game.testeRapido = null;
+    window.__farmacheck.game.case.id = 'carla_dengue';
+    window.__farmacheck.game.case.testeRapido = { indicado: true, tipo: 'Dengue NS1', resultado: 'positivo' };
+  });
+  await page.locator('#btn-hud-tlac').click();
+  await page.locator('#tlac-passos button[data-passo]').click();
+  await page.waitForFunction(() => document.getElementById('tlac-resultado')?.hidden === false, null, {
+    timeout: 10000, polling: 50,
+  });
+  assert.match(await page.locator('#tlac-resultado').innerText(), /resultado est[aá] dispon[ií]vel no computador/i);
+  assert.doesNotMatch(await page.locator('#tlac-resultado').innerText(), /positivo/i);
+  await page.locator('#btn-tlac-fechar').click();
+  await page.locator('#btn-hud-pc').click();
+  assert.match(await page.locator('#bulario-corpo').innerText(), /resultado do teste rápido NS1: positivo/i);
+  await page.locator('#btn-bulario-fechar').click();
+
+  await page.evaluate(() => {
+    window.__farmacheck.game.testeRapido = null;
+    window.__farmacheck.game.case.id = 'qa_tlac';
     window.__farmacheck.game.case.testeRapido = { indicado: true, tipo: 'Dengue NS1', resultado: null };
   });
   await page.locator('#btn-hud-tlac').click();
@@ -192,7 +221,8 @@ try {
   assert.equal(await page.evaluate(() => window.__farmacheck.pov.zonaAtual()), 'paciente');
 
   await page.locator('#btn-hud-tlac').click();
-  for (let i = 0; i < 4; i++) await page.locator('#tlac-passos button[data-passo]').click();
+  await page.waitForSelector('#tlac-resultado:not([hidden])');
+  assert.equal(await page.locator('#tlac-passos button[data-passo]').count(), 0);
   await page.waitForFunction(() => document.getElementById('tlac-resultado')?.hidden === false, null, {
     timeout: 10000, polling: 50,
   });

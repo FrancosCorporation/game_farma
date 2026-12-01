@@ -50,8 +50,6 @@ const DUR_TWEEN = 0.9;
     { x0: -8.3, x1: -7.29, z0: -5.85, z1: -2.95 },  // gôndola parede esq 2
     { x0: 7.09, x1: 8.1, z0: -4.85, z1: -1.95 },    // gôndola parede dir
     { x0: 7.63, x1: 8.73, z0: -2.36, z1: -0.64 },   // vitrine v002: bounds medidos + 0,25 m
-    { x0: -5.7612, x1: -4.6388, z0: 1.4893, z1: 2.3107 }, // atendente balcão: footprint runtime 0,6223×0,3215 m + folga 0,25 m
-    { x0: 4.6116, x1: 5.7884, z0: 1.4474, z1: 2.3526 },   // atendente gôndola: footprint runtime 0,6768×0,4053 m + folga 0,25 m
   ];
   const colide = (x, z) => OBSTACULOS.some((o) => x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1);
 

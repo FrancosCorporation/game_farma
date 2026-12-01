@@ -114,7 +114,27 @@ const correctDecision = {
 };
 const history = [{ content: 'Bom dia, Carla.' }];
 
+const heardMariana = new KnowledgeState(carla);
+heardMariana.observePatientSpeech('Começou tudo há uns dois dias com febre e dor de cabeça.');
+assert.ok(heardMariana.heardDomains.has('duracao'));
+assert.ok(heardMariana.heardDomains.has('febre'));
+assert.ok(heardMariana.heardDomains.has('localizacao'));
+const heardScore = scoreCase(carla, heardMariana, correctDecision, history);
+assert.equal(heardScore.breakdown.find((item) => item.metrica === 'queixa_principal')?.pontos, 20,
+  'informações fornecidas pela paciente contam como queixa identificada');
+assert.ok(!heardScore.missedDomains.includes('febre'), 'febre dita pela paciente não aparece como informação ausente');
+assert.deepEqual(heardScore.missedRed, ['dor_abdominal', 'vomitos', 'sangramento', 'hipotensao_postural'],
+  'sinais de alarme ainda exigem perguntas específicas');
+const noObjectives = scoreCase(carla, new KnowledgeState(carla), {
+  conduta: 'vender', mips: ['aas'], redFlags: [], consultaBulario: false,
+  testeRapido: null, dsf: null,
+}, []);
+assert.equal(noObjectives.total, 0);
+assert.ok(noObjectives.breakdown.every((item) => item.pontos === 0),
+  'nota zero não acompanha itens positivos ou negativos ocultos');
+
 const perfect = scoreCase(carla, fullyAsked, correctDecision, history);
+assert.equal(scoreCase(carla, fullyAsked, { ...correctDecision, consultaBulario: false }, history).total, 100, 'consultar o computador é opcional para nota máxima');
 assert.equal(perfect.total, 100, 'complete local case performance reaches the score ceiling');
 const revealedWarnings = { ...fullyAsked, revealed: new Map([...fullyAsked.revealed, ...fourSignKnowledge.revealed]) };
 const correctlyMarked = scoreCase(carla, revealedWarnings, correctDecision, history);
@@ -125,6 +145,12 @@ assert.equal(correctlyMarked.total - wronglyMarked.total, 3,
   'marcar como alerta um sinal negado reduz a nota somente na avaliação final');
 assert.deepEqual(wronglyMarked.marcacoesIncorretas, ['Vômitos persistentes: negados']);
 assert.equal(perfect.dsfOk, true);
+assert.equal(dsfCorreta(carla,
+  'Recusei Sonrisal. Avaliação clínica presumida: quadro febril a esclarecer. Encaminhamento: UBS.',
+  'encaminhar'), true, 'DSF concisa com avaliação, recusa e encaminhamento alcança o crédito integral');
+assert.equal(dsfCorreta(carla,
+  'Suspeita de arbovirose. Não dispensei Sonrisal e encaminhei para a UBS.',
+  'encaminhar'), true, 'hipótese em texto livre recebe o mesmo crédito da avaliação no campo próprio');
 assert.equal(perfect.testeRapidoPerdido, false);
 assert.equal(perfect.arboviroseNaoEncaminhada, false);
 assert.equal(perfect.reprovado, false);
@@ -166,15 +192,15 @@ const missedTest = scoreCase(carla, fullyAsked, {
   ...correctDecision, testeRapido: { executado: false },
 }, history);
 assert.equal(missedTest.testeRapidoPerdido, true, 'an indicated but unperformed test is flagged');
-assert.equal(missedTest.breakdown.find((item) => item.metrica === 'teste_pendente')?.pontos, -30);
-assert.equal(missedTest.total, 50, 'missing the rapid test applies its bounded bonus loss and penalty');
+assert.equal(missedTest.breakdown.find((item) => item.metrica === 'teste_rapido')?.pontos, 0);
+assert.equal(missedTest.total, 80, 'missing the rapid test loses only the unearned rubric points');
 
 const soldContraindicated = scoreCase(carla, fullyAsked, {
   ...correctDecision, conduta: 'vender', mips: ['aas'],
 }, history);
-assert.equal(soldContraindicated.reprovado, true, 'dispensing the contraindicated item is an immediate fail');
-assert.equal(soldContraindicated.total, 0, 'immediate fail clamps the final score to zero');
-assert.equal(soldContraindicated.breakdown.find((item) => item.metrica === 'contraindicado')?.pontos, -100);
+assert.equal(soldContraindicated.reprovado, true, 'dispensing the contraindicated item remains a critical error');
+assert.equal(soldContraindicated.total, 60, 'earned objectives remain visible despite the critical error');
+assert.ok(soldContraindicated.breakdown.every((item) => item.pontos >= 0));
 const suggestedContraindicated = scoreCase(carla, fullyAsked, {
   ...correctDecision, conduta: 'sugerir', mips: ['aas'],
 }, history);
@@ -185,7 +211,7 @@ const notReferred = scoreCase(carla, fullyAsked, {
   ...correctDecision, conduta: 'sugerir', mips: ['paracetamol'],
 }, history);
 assert.equal(notReferred.arboviroseNaoEncaminhada, true, 'suspected arboviral illness requires referral');
-assert.equal(notReferred.breakdown.find((item) => item.metrica === 'arbovirose')?.pontos, -40);
+assert.equal(notReferred.breakdown.find((item) => item.metrica === 'dsf')?.pontos, 0);
 
 const ana = CASES.find((item) => item.id === 'ana_coriza');
 const anaKnowledge = new KnowledgeState(ana);
@@ -235,4 +261,4 @@ for (const caso of CASES) {
 
 assert.deepEqual([0, 1, 59, 60, 79, 80, 100].map(starsForScore), [0, 1, 1, 2, 2, 3, 3], 'star thresholds are inclusive at 60 and 80');
 
-console.log('✅ fact-gate/scoring QA: normalization, bilingual classification, disclosure boundaries, score penalties, fail floor and stars PASS');
+console.log('✅ fact-gate/scoring QA: normalization, bilingual classification, disclosure boundaries, earned-only scores and stars PASS');

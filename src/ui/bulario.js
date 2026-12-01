@@ -13,7 +13,6 @@ const DIRETRIZES_FIXAS = [
 export function initBulario({ game, aoFechar }) {
   const painel = $('bulario');
   const corpo = $('bulario-corpo');
-  let consultadoPara = null;
   let focoAnterior = null;
 
   const card = (html, cls = '') => `<div class="bulario-card ${cls}">${html}</div>`;
@@ -23,10 +22,17 @@ export function initBulario({ game, aoFechar }) {
     corpo.innerHTML = [
       h(t('bulario.pedido')),
       card(`<b>${caso.pedido}</b>`),
-      caso.contraindicado
-        ? card(`<b class="text-red-300">⚠ ${t('bulario.contraindicado')}</b><br><span class="text-xs">${caso.contraindicado.motivo}</span>`, 'bulario-alerta')
+      // O computador apresenta a fonte de consulta. A avaliação do caso e a
+      // escolha do teste pertencem ao jogador e são explicadas no relatório.
+      caso.id === 'carla_dengue' && !game.testeRapido?.executado
+        ? card(t('bulario.avaliacaoPendente'))
+        : caso.contraindicado
+          ? card(`<b class="text-red-300">⚠ ${t('bulario.contraindicado')}</b><br><span class="text-xs">${caso.contraindicado.motivo}</span>`, 'bulario-alerta')
+          : '',
+      caso.id === 'carla_dengue' && game.testeRapido?.executado
+        ? card(`<b class="text-teal-300">${t('bulario.resultadoNs1')}</b> ${t('bulario.resultadoPositivo')}`)
         : '',
-      caso.testeRapido?.indicado
+      caso.id !== 'carla_dengue' && caso.testeRapido?.indicado
         ? card(`<b class="text-teal-300">🧪 ${t('bulario.teste')}:</b> ${caso.testeRapido.tipo}`)
         : '',
       h(t('bulario.prateleira')),
@@ -40,11 +46,7 @@ export function initBulario({ game, aoFechar }) {
     const caso = game.case;
     if (!caso) return;
     if (painel.hidden) focoAnterior = document.activeElement;
-    // +10 do GDD — conta como consulta ao bulário apenas 1× por caso
-    if (consultadoPara !== caso.id) {
-      consultadoPara = caso.id;
-      game.registrarConsultaBulario();
-    }
+    if (!game.consultaBulario) game.registrarConsultaBulario();
     render(caso);
     painel.hidden = false;
     $('btn-bulario-fechar').focus();

@@ -81,6 +81,14 @@ const contextual = templateReply(caseDef, {
 assert.equal(contextual, knownFact.falaLeiga, 'pergunta repetida usa fato já revelado do domínio');
 
 const mariana = CASES.find((item) => item.id === 'carla_dengue');
+const correctedSpeech = await generatePatientReply({
+  ...base, caseDef: mariana, knowledge: new KnowledgeState(mariana),
+  history: [{ role: 'user', content: 'Como você está se sentindo?' }],
+  llm: { async chat() { return { text: 'O estômato está embrulhado.' }; } },
+  translate: async (text) => text,
+  isHiddenFact: () => false,
+});
+assert.equal(correctedSpeech, 'O estômago está embrulhado.');
 for (const [question, expected] of [
   ['Você sente dor nas articulações?', /braços e pernas doem.*articulações/i],
   ['Você já tomou vacina para dengue?', /não sei dizer se tomei a vacina/i],

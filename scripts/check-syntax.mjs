@@ -1,4 +1,4 @@
-// Checagem de sintaxe de TODOS os módulos do jogo (src/ + server/ + scripts QA).
+// Checagem de sintaxe de TODOS os módulos do jogo (api/ + src/ + server/ + scripts QA).
 // Uso: npm run check
 // Motivo: um erro de sintaxe em qualquer módulo derruba o boot inteiro (o Vite
 // serve o módulo quebrado e a página fica em branco) — o `check` antigo olhava
@@ -9,7 +9,7 @@ import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = ['src', 'server', 'scripts'];
+const DIRS = ['api', 'src', 'server', 'scripts'];
 
 function arquivosJs(dir) {
   const out = [];
@@ -39,4 +39,4 @@ if (falhas.length) {
   for (const f of falhas) console.error(f + '\n');
   process.exit(1);
 }
-console.log(`✅ sintaxe OK — ${alvos.length} arquivos (src/, server/, scripts/)`);
+console.log(`✅ sintaxe OK — ${alvos.length} arquivos (api/, src/, server/, scripts/)`);

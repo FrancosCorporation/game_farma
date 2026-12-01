@@ -64,14 +64,25 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
     }, 50);
   }
 
+  function mostrarResultado(caso, resultado, positivo) {
+    if (caso.id === 'carla_dengue') {
+      elResultado.className = 'tlac-resultado tlac-neutro';
+      elResultado.textContent = t('tlac.resultadoComputador');
+      elResultado.hidden = false;
+    } else {
+      renderTlacResult(elResultado, { resultado, positivo, semResultado: resultado == null, t });
+    }
+  }
+
   function concluir(caso) {
     concluido = true;
     elTimer.hidden = true;
+    painel.classList.remove('tlac-cena-3d');
     const resultado = caso.testeRapido.resultado;
-    const positivo = /positiv/i.test(String(caso.testeRapido.resultado || ''));
-    renderTlacResult(elResultado, { resultado, positivo, semResultado: caso.testeRapido.resultado == null, t });
-    game.registrarTesteRapido(caso.testeRapido.resultado);
-    if (positivo) SFX.redFlag();
+    const positivo = /positiv/i.test(String(resultado || ''));
+    mostrarResultado(caso, resultado, positivo);
+    game.registrarTesteRapido(resultado);
+    if (positivo && caso.id !== 'carla_dengue') SFX.redFlag();
     else SFX.chime();
   }
 
@@ -88,8 +99,8 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
     if (!caso) return;
     if (painel.hidden) focoAnterior = document.activeElement;
     pararTimer();
-    passo = 0;
-    concluido = false;
+    concluido = Boolean(game.testeRapido?.executado);
+    passo = concluido ? PASSOS.length : 0;
     elResultado.hidden = true;
     elTimer.hidden = true;
     elStatusCena.hidden = true;
@@ -101,6 +112,10 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
     } else {
       elTipo.textContent = `🧪 ${tr.tipo} — ${t('tlac.kit')}`;
       renderPassos();
+      if (concluido) {
+        const resultado = game.testeRapido.resultado;
+        mostrarResultado(caso, resultado, /positiv/i.test(String(resultado || '')));
+      }
     }
     painel.hidden = false;
     liberarModal?.();
@@ -126,7 +141,7 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
 
   elPassos.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-passo]');
-    if (!b || concluido) return;
+    if (!b || concluido || game.testeRapido?.executado) return;
     const caso = game.case;
     if (!caso?.testeRapido?.indicado) return;
     SFX.pop();
@@ -138,13 +153,11 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
       elStatusCena.textContent = t('tlac.coleta3d');
       elStatusCena.hidden = false;
     }
-    passo = Number(b.dataset.passo) + 1;
-    if (passo >= PASSOS.length) {
-      renderPassos();
-      iniciarTimer(caso);
-    } else {
-      renderPassos();
-    }
+    // Uma execução representa o procedimento completo; os passos continuam
+    // visíveis como orientação, sem pedir quatro cliques para o mesmo teste.
+    passo = PASSOS.length;
+    renderPassos();
+    iniciarTimer(caso);
   });
 
   btnFechar.addEventListener('click', () => {

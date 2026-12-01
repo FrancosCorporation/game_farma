@@ -7,24 +7,16 @@ const GDD_LABELS = {
   pt: {
     queixa_principal: 'Queixa principal identificada (com duração)',
     sinais_alarme: 'Sinais de alarme investigados (contraindicações/medicamentos/alergias)',
-    bulario: 'Consulta a bulário/diretrizes',
+    conduta_correta: 'Conduta correta selecionada',
     teste_rapido: 'Teste rápido executado (quando indicado)',
     dsf: 'DSF com conduta correta',
-    contraindicado: 'Dispensou item contraindicado (−100 · reprovação)',
-    teste_pendente: 'Finalizou sem teste necessário (−30)',
-    arbovirose: 'Não encaminhou suspeita de arbovirose para avaliação clínica (−40)',
-    orientacao: 'Orientação inadequada em quadro autolimitado (−25)',
   },
   en: {
     queixa_principal: 'Chief complaint identified (with duration)',
     sinais_alarme: 'Warning signs investigated (contraindications/medications/allergies)',
-    bulario: 'Package inserts/guidelines checked',
+    conduta_correta: 'Correct course of action selected',
     teste_rapido: 'Rapid test performed (when indicated)',
     dsf: 'DSF with correct conduct',
-    contraindicado: 'Dispensed a contraindicated item (−100 · fail)',
-    teste_pendente: 'Finished without the required test (−30)',
-    arbovirose: 'Did not refer suspected arboviral infection for clinical assessment (−40)',
-    orientacao: 'Inadequate guidance for a self-limiting condition (−25)',
   },
 };
 
@@ -49,20 +41,16 @@ export function dsfCorreta(caso, texto, conduta) {
     || conduta !== caso.condutaGabarito?.tipo) return false;
   if (caso.id !== 'carla_dengue') return true;
 
-  // Na Mariana, o documento exige achados clínicos e conduta explícitos.
-  // A decisão estruturada continua sendo a fonte da nota; a DSF precisa
-  // documentar a avaliação, o quadro e as ações, sem exigir texto idêntico.
+  // A decisão estruturada confere a conduta. A DSF só precisa registrar uma
+  // avaliação, a recusa do item pedido e o encaminhamento; os demais achados
+  // são pontuados nas perguntas, no teste e nas orientações do atendimento.
   const registro = norm(texto);
-  const avaliacao = /(avaliacao clinica presumida|presumed clinical assessment):\s*\S/.test(registro);
+  const avaliacao = /(avaliacao clinica presumida|presumed clinical assessment):\s*\S/.test(registro)
+    || /(suspeita de|quadro compativel|hipotese de|suspected|compatible with|clinical impression)/.test(registro);
   const produto = /(sonrisal|aas|acido acetilsalicilico|acetylsalicylic acid|salicilat)/.test(registro);
   const recusa = /(recus|nao dispens|contraindicad|evit|refus|did not dispens|withheld|avoid)/.test(registro);
   const encaminhamento = /(encaminh|ubs|unidade basica|servico de saude|pronto.socorro|refer|primary care|emergency service)/.test(registro);
-  const febre = /(febre|febril|fever)/.test(registro);
-  const sintomas = /(mialgia|dor no corpo|dor muscular|cefaleia|dor de cabeca|nausea|body ache|muscle pain|headache)/.test(registro);
-  const exantema = /(dipirona|manchas|exantema|rash|red spots)/.test(registro);
-  const hidratacao = /(hidrat|reidrat|soro|liquidos|hydration|rehydrat|oral fluids|fluid intake|\bors\b)/.test(registro);
-  const alarme = /(sinais? de alarme|sinais? de alerta|dor abdominal|vomit|sangr|hipotens|warning signs?|abdominal pain|bleed|postural)/.test(registro);
-  return avaliacao && febre && sintomas && exantema && produto && recusa && hidratacao && alarme && encaminhamento;
+  return avaliacao && produto && recusa && encaminhamento;
 }
 
 function dispensouContraindicado(caso, decisao) {
@@ -86,12 +74,18 @@ function quadroAutolimitado(caso) {
 // e expõe `breakdown` [{metrica, label, pontos}] para o debrief.
 export function scoreCase(caso, knowledge, decisao, history) {
   const asked = [...knowledge.askedDomains];
-  const miss = (list) => list.filter((d) => !asked.includes(d));
-  const missedDomains = miss(caso.checklistDominios);
-  const missedRed = miss(caso.redFlagDominios);
+  const identified = new Set(asked);
+  if (caso.id === 'carla_dengue') {
+    for (const domain of knowledge.heardDomains || []) identified.add(domain);
+  }
+  const missedDomains = caso.checklistDominios.filter((d) => !identified.has(d));
+  const missedRed = caso.id === 'carla_dengue'
+    ? ['dor_abdominal', 'vomitos', 'sangramento', 'hipotensao_postural']
+      .filter((sign) => !knowledge.warningSignsAsked?.has(sign))
+    : caso.redFlagDominios.filter((d) => !knowledge.askedDomains.has(d));
 
   const anamnese = Math.round(35 * (1 - missedDomains.length / Math.max(1, caso.checklistDominios.length)));
-  const redflags = Math.round(20 * (1 - missedRed.length / Math.max(1, caso.redFlagDominios.length)));
+  const redflags = Math.round(20 * (1 - missedRed.length / (caso.id === 'carla_dengue' ? 4 : Math.max(1, caso.redFlagDominios.length))));
 
   const reveladasRF = caso.fatos.filter((f) => f.redFlag && f.valor && knowledge.revealed.has(f.tag)).map((f) => f.tag);
   const apontadas = decisao.redFlags;
@@ -120,8 +114,8 @@ export function scoreCase(caso, knowledge, decisao, history) {
 
   // +20 queixa principal identificada (com duração)
   let queixa = 0;
-  if (asked.includes('localizacao')) queixa += 10;
-  if (asked.includes('duracao')) queixa += 10;
+  if (identified.has('localizacao')) queixa += 10;
+  if (identified.has('duracao')) queixa += 10;
   add('queixa_principal', queixa);
 
   // +20 sinais de alarme investigados (contraindicações/medicamentos/alergias)
@@ -142,8 +136,9 @@ export function scoreCase(caso, knowledge, decisao, history) {
     add('sinais_alarme', Math.round(20 * investigados / Math.max(1, alarmeDominios.length)));
   }
 
-  // +10 consulta de bulário/diretrizes
-  add('bulario', decisao.consultaBulario ? 10 : 0);
+  // +10 pela decisão correta, independentemente de consultar o computador.
+  const condutaCorreta = conduta === 30 && !dispensouContraindicado(caso, decisao);
+  add('conduta_correta', condutaCorreta ? 10 : 0);
 
   // +20 teste rápido executado quando indicado
   const testeIndicado = Boolean(caso.testeRapido?.indicado);
@@ -161,30 +156,22 @@ export function scoreCase(caso, knowledge, decisao, history) {
     && decisao.conduta === caso.condutaGabarito?.tipo);
   add('dsf', dsfOk ? 30 : dsfEmitida ? 10 : 0);
 
-  // Penalidades
+  // Erros críticos permanecem no relatório, mas a nota soma somente os
+  // objetivos cumpridos. A falta de teste/DSF já deixa seus itens em zero.
   const reprovado = dispensouContraindicado(caso, decisao);
-  if (reprovado) add('contraindicado', -100);
-
   const testePendente = testeIndicado && !testeExecutado;
-  if (testePendente) add('teste_pendente', -30);
-
   const arboviroseNaoEncaminhada = ehArbovirose(caso) && decisao.conduta !== 'encaminhar';
-  if (arboviroseNaoEncaminhada) add('arbovirose', -40);
-
   const orientacaoInadequada = quadroAutolimitado(caso)
     && (decisao.conduta === 'vender' || decisao.conduta === 'encaminhar');
-  if (orientacaoInadequada) add('orientacao', -25);
-
   const bruto = breakdown.reduce((s, m) => s + m.pontos, 0);
-  let total = Math.max(0, Math.min(100, bruto));
-  if (reprovado) total = 0; // reprovação imediata
+  const total = Math.max(0, Math.min(100, bruto));
 
   return {
     total, breakdown, reprovado,
     testeRapidoPerdido: testePendente,
     arboviroseNaoEncaminhada,
     orientacaoInadequada,
-    dsfOk,
+    dsfOk, condutaCorreta, consultaBulario: Boolean(decisao.consultaBulario),
     // legados (compatibilidade com debrief/preceptor já existentes)
     anamnese, redflags, risco, conduta, comunicacao,
     missedDomains, missedRed, criticals, reveladasRF,

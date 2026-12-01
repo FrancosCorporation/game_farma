@@ -120,7 +120,7 @@ ok(novas({ tresEstrelas: 3 }).includes('tres_estrelas_seguidas'), 'trinca de 3 e
 ok(novas({ result: res({ reveladasRF: ['dor'], missedRed: [] }) }).includes('detetive'), 'detetive: red flags completas');
 ok(!novas({ result: res({ reveladasRF: ['dor'], missedRed: ['febre'] }) }).includes('detetive'), 'detetive NÃO com alerta não investigado');
 ok(novas({ result: res({ comunicacao: 5 }) }).includes('comunicador'), 'comunicador com 5/5');
-ok(novas({ result: res({ breakdown: [{ metrica: 'bulario', pontos: 10 }] }) }).includes('bulario_mestre'), 'bulario_mestre (bula + DSF ok)');
+ok(novas({ result: res({ consultaBulario: true }) }).includes('bulario_mestre'), 'bulario_mestre (bula + DSF ok)');
 ok(novas({ result: res({ breakdown: [{ metrica: 'teste_rapido', pontos: 20 }] }) }).includes('tlac'), 'tlac com teste executado');
 ok(novas({ decisao: { conduta: 'encaminhar' }, caso: { id: 'y', condutaGabarito: { tipo: 'encaminhar' } } }).includes('encaminhador'), 'encaminhador com encaminhamento correto');
 ok(novas({ totalCasos: 20 }).includes('maratona'), 'maratona aos 20 casos');

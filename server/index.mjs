@@ -73,7 +73,12 @@ function allowLlmRequest(req) {
 function sameOriginRequest(req) {
   const origin = req.headers.origin;
   if (!origin) return true;
-  try { return new URL(origin).host === req.headers.host; }
+  const originalHost = req.headers['x-farma-original-host'];
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const expectedHost = (typeof originalHost === 'string' && originalHost.trim())
+    || (typeof forwardedHost === 'string' ? forwardedHost.split(',')[0]?.trim() : '')
+    || req.headers.host;
+  try { return new URL(origin).host === expectedHost; }
   catch { return false; }
 }
 
@@ -115,7 +120,7 @@ function pickRandomCase() {
   };
 }
 
-const server = createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   const startedAt = process.hrtime.bigint();
   let route = 'unmatched';
   const logAccess = (status) => {
@@ -476,8 +481,12 @@ const server = createServer(async (req, res) => {
     if (!res.headersSent) reply(500, 'Internal Server Error', { 'Content-Type': 'text/plain; charset=utf-8' });
     else res.destroy();
   }
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`FarmaCheck server → http://${HOST}:${PORT}  (POST /api/case/next)`);
-});
+const server = createServer(handleRequest);
+const isStandalone = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isStandalone) {
+  server.listen(PORT, HOST, () => {
+    console.log(`FarmaCheck server → http://${HOST}:${PORT}  (POST /api/case/next)`);
+  });
+}

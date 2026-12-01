@@ -67,16 +67,12 @@ try {
   assert.equal(first.saved.length, 1);
   assert.equal(first.saved[0].conduct, payload);
   await page.locator('#btn-dsf-voltar').click();
+  assert.equal(await page.locator('#dsf').isHidden(), true);
+  await page.evaluate(() => window.__dsf.abrir());
   await page.locator('#dsf-salvas button').click();
   assert.ok((await page.locator('#dsf-doc-corpo').textContent()).includes(payload));
   await page.locator('#btn-dsf-voltar').click();
-  await page.locator('#dsf-conduta').fill('Conduta revisada.');
-  await page.locator('#btn-dsf-emitir').click();
-  await page.locator('#btn-dsf-salvar').click();
-  assert.deepEqual(await page.evaluate(() => {
-    const entries = JSON.parse(localStorage.getItem('farmacheck:dsf:v1') || '[]');
-    return [entries.length, entries[0]?.conduct];
-  }), [1, 'Conduta revisada.']);
+  assert.equal(await page.locator('#dsf-preview').isHidden(), true);
   await page.reload({ waitUntil: 'domcontentloaded' });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('farmacheck:dsf:v1') || '[]').length), 1);
   assert.deepEqual(errors, []);

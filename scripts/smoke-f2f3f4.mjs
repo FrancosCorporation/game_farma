@@ -1,6 +1,7 @@
 // Smoke F2/F3/F4 — navegação por pontos de interesse, TLAC completo na Carla e DSF emitida.
 // Uso: node scripts/smoke-f2f3f4.mjs  (requer o jogo servido — `npm run preview` na 4173 ou SMOKE_URL)
 import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
 
 const BASE = process.env.SMOKE_URL || 'http://localhost:4173/';
 const SKIP_INITIAL_ARRIVAL = process.env.SMOKE_SKIP_ARRIVAL === '1';
@@ -37,7 +38,9 @@ async function stubAvatarArrival(page) {
   });
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  ...(existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}),
+});
 const page = await browser.newPage({ viewport: { width: SMOKE_WIDTH, height: SMOKE_HEIGHT } });
 page.on('pageerror', (e) => falhas.push('pageerror: ' + e.message));
 
@@ -94,14 +97,17 @@ try {
   await page.waitForSelector('#bulario:not([hidden])');
   let zona = await page.evaluate(() => window.__farmacheck.pov.zonaAtual());
   ok(zona === 'computador', `câmera vai à zona computador (obtido: ${zona})`);
-  ok((await page.textContent('#bulario-corpo')).includes('Sonrisal'), 'bulário exibe o pedido/alerta de contraindicação');
-  ok((await page.evaluate(() => window.__farmacheck.game.consultaBulario)) === true, '+10: consulta ao bulário registrada');
+  const beforeTestComputer = await page.textContent('#bulario-corpo');
+  ok(beforeTestComputer.includes('Sonrisal'), 'bulário exibe o pedido');
+  ok(!/resultado do teste rápido NS1:|NS1 rapid test result:/i.test(beforeTestComputer),
+    'computador não revela o resultado antes do teste');
+  ok((await page.evaluate(() => window.__farmacheck.game.consultaBulario)) === true, 'consulta opcional ao bulário registrada');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#bulario', { state: 'hidden' });
   zona = await page.evaluate(() => window.__farmacheck.pov.zonaAtual());
   ok(zona === 'paciente', 'Escape volta à zona do paciente');
 
-  // F3 — TLAC completo (4 passos + temporizador ~5s)
+  // F3 — uma execução do TLAC + temporizador ~5s
   if (process.env.SMOKE_RESULT_OVERRIDE) {
     await page.evaluate((result) => { window.__farmacheck.game.case.testeRapido.resultado = result; }, process.env.SMOKE_RESULT_OVERRIDE);
   }
@@ -109,11 +115,13 @@ try {
   await page.waitForSelector('#tlac:not([hidden])');
   zona = await page.evaluate(() => window.__farmacheck.pov.zonaAtual());
   ok(zona === 'mesa', `câmera vai à zona mesa/TLAC (obtido: ${zona})`);
-  for (let i = 0; i < 4; i++) await page.click('#tlac-passos button[data-passo]');
+  await page.click('#tlac-passos button[data-passo]');
   await page.waitForSelector('#tlac-resultado:not([hidden])', { timeout: 10000 });
   const res = await page.textContent('#tlac-resultado');
   const expectedResult = await page.evaluate(() => window.__farmacheck.game.case.testeRapido.resultado);
-  ok(expectedResult == null
+  ok((await page.evaluate(() => window.__farmacheck.game.case.id)) === 'carla_dengue'
+    ? /resultado est[aá] dispon[ií]vel no computador|result is available on the computer/i.test(res)
+    : expectedResult == null
     ? /teste rápido realizado|rapid test performed/i.test(res) && !/positivo|negativo|inconclusivo/i.test(res)
     : res.toLowerCase().includes(String(expectedResult).toLowerCase()),
     `estado do teste exibido após execução: ${res.trim().split('\n')[0].slice(0, 50)}`);
@@ -124,11 +132,21 @@ try {
   ok(testRecorded, '+20: teste executado e registrado no atendimento');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#tlac', { state: 'hidden' });
+  await page.click('#btn-hud-tlac');
+  await page.waitForSelector('#tlac-resultado:not([hidden])');
+  ok(await page.locator('#tlac-passos button[data-passo]').count() === 0, 'teste concluído não pode ser repetido');
+  await page.click('#btn-tlac-fechar');
+  await page.click('#btn-hud-pc');
+  const afterTestComputer = await page.textContent('#bulario-corpo');
+  ok(/resultado do teste rápido NS1:|NS1 rapid test result:/i.test(afterTestComputer),
+    'computador revela o resultado após o teste');
+  await page.keyboard.press('Escape');
 
   // F4 — DSF pré-preenchida, chip de encaminhamento destacado, salva no jogo
   await page.click('#btn-hud-dsf');
   await page.waitForSelector('#dsf:not([hidden])');
-  ok((await page.inputValue('#dsf-paciente')).trim().length > 0, 'DSF: paciente pré-preenchido');
+  const dsfPatient = await page.inputValue('#dsf-paciente');
+  ok(/Mariana/.test(dsfPatient) && !/Geovana/.test(dsfPatient), 'DSF: paciente com um único nome');
   ok((await page.inputValue('#dsf-queixa')).trim().length > 0, 'DSF: queixa/pedido pré-preenchido');
   ok((await page.locator('.dsf-chip-destaque').count()) >= 1, 'DSF: encaminhamento ao PS destacado (arbovirose)');
   await page.click('.dsf-chip-destaque'); // recusa + encaminhamento urgente
@@ -142,7 +160,8 @@ try {
     return entries.length === 1 && entries[0].caseId === window.__farmacheck.game.case.id;
   }), 'DSF: salva dentro do jogo');
   ok((await page.evaluate(() => Boolean(window.__farmacheck.game.dsf))), 'DSF registrada no atendimento');
-  await page.keyboard.press('Escape');
+  ok(/voltar ao atendimento|return to encounter/i.test(await page.textContent('#btn-dsf-voltar')), 'DSF salva oferece retorno ao atendimento');
+  await page.click('#btn-dsf-voltar');
   zona = await page.evaluate(() => window.__farmacheck.pov.zonaAtual());
   ok(zona === 'paciente', 'fluxo encerra de volta ao paciente');
   await page.click('#btn-decisao');
@@ -154,9 +173,12 @@ try {
   await page.click('#conduta-cards [data-conduta="encaminhar"]');
   await page.click('#btn-confirmar');
   await page.waitForSelector('#debrief:not([hidden])');
+  const conductPoints = await page.locator('#debrief-breakdown .scorebar')
+    .filter({ hasText: /conduta correta selecionada|correct course of action selected/i }).locator('span').last().textContent();
+  ok(conductPoints?.trim() === '+10', `conduta correta aparece na nota final: ${conductPoints}`);
   const dsfPoints = await page.locator('#debrief-breakdown .scorebar')
     .filter({ hasText: /DSF|statement/i }).locator('span').last().textContent();
-  ok(dsfPoints?.trim() === '+10', `DSF emitida com decisão correta pontua parcialmente: ${dsfPoints}`);
+  ok(dsfPoints?.trim() === '+30', `DSF com avaliação, recusa e encaminhamento: ${dsfPoints}`);
   ok(/vômitos persistentes: negados|persistent vomiting: denied/i.test(await page.textContent('#debrief-detalhes')),
     'relatório final explica a marcação incorreta');
 } finally {

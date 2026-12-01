@@ -12,7 +12,7 @@ assert.match(box.textContent, /Anamnese:/, 'sem domínios cobertos, mostra a ins
 
 renderChatCoverage(box, caseDef, { askedDomains: new Set(['localizacao']) });
 assert.match(box.innerHTML, /✓ localização da queixa/, 'exibe o domínio coberto');
-assert.match(box.innerHTML, /1 pendentes/, 'exibe a quantidade pendente');
+assert.match(box.innerHTML, /1 tópico opcional para aprofundar/, 'exibe a quantidade opcional');
 
 renderChatCoverage(box, caseDef, { askedDomains: new Set(['localizacao', 'duracao']) });
 assert.match(box.innerHTML, /checklist completo/, 'exibe estado completo');

@@ -1,0 +1,18 @@
+{
+  "url": "https://francoscorporation.ddns.net/game/ufggame/",
+  "viewports": [],
+  "errors": [],
+  "checks": [
+    {
+      "name": "tablet touch reconhecido acima de 1024 px",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "botão de tela cheia aparece no menu do tablet",
+      "ok": false,
+      "detail": null
+    }
+  ],
+  "failure": "botão de tela cheia aparece no menu do tablet"
+}

@@ -23,10 +23,12 @@ import { getCharacterVoiceProfile } from '../data/characterVoices.js';
 
 const SILENT_AUDIO = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 
-// Vite's development server does not host the local speech API. Avoid a noisy
-// 404 there and use the browser voice fallback; the production server
-// synthesizes Microsoft neural speech at /v1/audio/speech.
-const DEFAULT_TTS_URL = import.meta.env?.DEV ? '' : '/v1';
+// Vite dev and static/serverless deployments do not host the local speech API.
+// Avoid a noisy 404 there and use the browser voice fallback; the standalone
+// production server synthesizes speech at /v1/audio/speech.
+const DEFAULT_TTS_URL = (import.meta.env?.DEV || import.meta.env?.VITE_DISABLE_TTS_API === '1')
+  ? ''
+  : new URL(/* @vite-ignore */ '../v1', import.meta.url).pathname;
 
 function hash(s) {
   let h = 5381;

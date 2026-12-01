@@ -37,6 +37,7 @@ npm-debug.log*
 # Scratch de automação (madrugada 3D pipeline) — NÃO commitar
 scripts/*.tmp.mjs
 scripts/build_*.mjs
+!scripts/build_release.mjs
 old_transform.mjs
 tmp_nudge.mjs
 transfer_weights.mjs
@@ -77,3 +78,5 @@ ref_test.*
 # Cache local dos scripts Blender e QA Python
 __pycache__/
 *.pyc
+.vercel
+.env*

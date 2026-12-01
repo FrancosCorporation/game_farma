@@ -87,13 +87,12 @@ step(50);
 key('keyup', 'd');
 assert.ok(camera.position.x > 2, `acesso à mesa continua livre (x=${camera.position.x})`);
 
-// Os atendentes ambientais também ocupam espaço no salão. Bounds skinned
-// medidos no runtime, com a mesma folga corporal usada nos demais AABBs.
+// As antigas posições das atendentes agora fazem parte do corredor livre.
 key('keydown', 'd');
 camera.position.set(-6.2, 1.6, 1.9);
 step(60);
 key('keyup', 'd');
-assert.ok(camera.position.x <= -5.76, `atendente do balcão deve impedir atravessamento (x=${camera.position.x})`);
+assert.ok(camera.position.x > -4.64, `antiga posição da atendente esquerda deve ficar livre (x=${camera.position.x})`);
 
 // O corredor em frente ao atendente continua livre para circulação.
 key('keydown', 'd');
@@ -106,7 +105,7 @@ key('keydown', 'a');
 camera.position.set(6.2, 1.6, 1.9);
 step(60);
 key('keyup', 'a');
-assert.ok(camera.position.x >= 5.78, `atendente da gôndola deve impedir atravessamento (x=${camera.position.x})`);
+assert.ok(camera.position.x < 4.61, `antiga posição da atendente direita deve ficar livre (x=${camera.position.x})`);
 
 // Há passagem frontal ao lado do atendente da gôndola sem cruzar seu footprint.
 key('keydown', 'w');
@@ -135,5 +134,5 @@ console.log('PASS  corredor adjacente à gôndola permanece transitável');
 console.log('PASS  vitrine e CPU têm folga de colisão sobre os bounds reais');
 console.log('PASS  balcão bloqueia o avanço e mantém passagem lateral');
 console.log('PASS  caminhos livres dos POVs computador e mesa permanecem transitáveis');
-console.log('PASS  atendentes bloqueiam o atravessamento e preservam corredores laterais');
+console.log('PASS  corredores atravessam as antigas posições das atendentes');
 console.log('PASS  direcional de toque contorna balcão/mesa e para ao soltar');

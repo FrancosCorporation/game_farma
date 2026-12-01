@@ -71,6 +71,10 @@ export function initCapa() {
   }));
   $('btn-refs-fechar').addEventListener('click', withSfx(() => refsFocus.close($('capa-refs'))));
 
+  refs.addEventListener('click', (e) => {
+    if (e.target === refs) refsFocus.close($('capa-refs'));
+  });
+
   pt.addEventListener('click', withSfx(() => { setLang('pt'); applyI18n(document); markLang(); }));
   en.addEventListener('click', withSfx(() => { setLang('en'); applyI18n(document); markLang(); }));
 

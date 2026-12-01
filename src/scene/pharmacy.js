@@ -1,14 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadPharmacyCharacter, loadPharmacyProp } from './pharmacyProps.js';
-import { verticalAxisCorrection } from './characterOrientation.js';
-
-// Templates compartilhados entre props; cada colocação mantém seu próprio transform.
-// 29/09: loader COMPARTILHADO com MeshoptDecoder (antes: new GLTFLoader()
-// sem decoder → o ana_coriza.glb meshopt-comprimido FALHAVA no parse e a
-// aten­dente caía no .catch silencioso — e no browser do PO o cache de disco
-// entregava o GLB VELHO não-comprimido (era quebrada) que parseava →
-// atendentes-clone esticadas no balcão).
+import { loadPharmacyProp } from './pharmacyProps.js';
 
 const M = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...opts });
 const mk = (geo, mat, cast = true) => {
@@ -18,12 +10,6 @@ const mk = (geo, mat, cast = true) => {
   return m;
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
-
-// URLs stay explicit so the normal game build includes these approved models.
-const ATTENDANT_MODELS = Object.freeze({
-  counter: 'models/candidates/atendente_balcon_voxel_walkidle_candidate_v024_fairing_preserve_normals.glb',
-  gondola: 'models/candidates/atendente_gondola_voxel_walkidle_candidate_v004_fitted_reweighted.glb',
-});
 
   // Iluminação por ambiente via RoomEnvironment + ajuste fino (reflexos suaves)
   // Direção de arte: estilizado casual — ver docs/DIRETRIZES_ARTE_ESTILIZADA.md
@@ -458,108 +444,6 @@ function gondola(scene, x, z, ry, batchState, batchCluster) {
     console.warn('[props] gôndola: usando cenário procedural', error.message);
   });
   return g;
-}
-
-function attendant(scene, addTicker, x, z, color, { role, modelUrl, reducedMotion }) {
-  const g = new THREE.Group();
-  g.name = `pharmacy:attendant:${role}`;
-  g.userData.ambientCharacter = { role, url: modelUrl, status: 'loading' };
-  const body = mk(new THREE.CapsuleGeometry(0.16, 0.55, 4, 8), M(color));
-  body.position.y = 1.05;
-  const head = mk(new THREE.SphereGeometry(0.12, 12, 10), M(0xd9b08c));
-  head.position.y = 1.62;
-  g.add(body, head);
-  g.rotation.y = 0.5;
-  g.position.set(x, 0, z);
-  scene.add(g);
-  if (!reducedMotion) addTicker((dt, t) => {
-    g.position.y = Math.sin(t * 1.3 + x) * 0.012;
-    head.rotation.y = Math.sin(t * 0.6 + x) * 0.3;
-  });
-
-  loadPharmacyCharacter(modelUrl).then(({ model, animations }) => {
-    // SkeletonUtils.clone cria os bones e o bind, mas a cópia ainda não tem
-    // boneMatrices atualizadas. Box3.setFromObject consulta a pose skinned;
-    // sem este refresh, os limites podem assumir metros fora da malha e o
-    // recenter abaixo joga o atendente através de toda a farmácia.
-    model.updateMatrixWorld(true);
-    model.traverse((node) => {
-      if (node.isSkinnedMesh) node.skeleton.update();
-    });
-    model.updateMatrixWorld(true);
-    let bounds = new THREE.Box3().setFromObject(model);
-    let size = bounds.getSize(new THREE.Vector3());
-    const axisCorrection = verticalAxisCorrection(size);
-    if (axisCorrection) {
-      model.rotation.x = axisCorrection;
-      model.updateMatrixWorld(true);
-      model.traverse((node) => {
-        if (node.isSkinnedMesh) node.skeleton.update();
-      });
-      model.updateMatrixWorld(true);
-      bounds = new THREE.Box3().setFromObject(model);
-      size = bounds.getSize(new THREE.Vector3());
-    }
-    if (!Number.isFinite(size.y) || size.y <= 0) throw new Error('modelo sem altura válida');
-    const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 1.72 / size.y;
-    const normalizedWidth = size.x * scale;
-    const normalizedDepth = size.z * scale;
-    if (normalizedWidth > 1 || normalizedDepth > 1) {
-      throw new Error(`dimensões horizontais fora do limite após corrigir eixo (${normalizedWidth.toFixed(2)} × ${normalizedDepth.toFixed(2)} m)`);
-    }
-    model.scale.setScalar(scale);
-    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
-    model.updateMatrixWorld(true);
-    model.traverse((node) => {
-      if (node.isSkinnedMesh) node.skeleton.update();
-    });
-    model.traverse((node) => {
-      if (!node.isMesh) return;
-      node.castShadow = true;
-      node.receiveShadow = true;
-    });
-
-    const idle = animations.find((clip) => /^idle$/i.test(clip.name));
-    if (!idle) throw new Error('clip Idle ausente');
-    const mixer = new THREE.AnimationMixer(model);
-    const action = mixer.clipAction(idle);
-    action.play();
-    if (reducedMotion) {
-      mixer.update(0);
-      mixer.stopAllAction();
-    } else addTicker((dt) => mixer.update(dt));
-
-    for (const child of g.children) {
-      if (!child.isMesh) continue;
-      child.geometry.dispose();
-      for (const material of Array.isArray(child.material) ? child.material : [child.material]) material?.dispose();
-    }
-    g.clear();
-    model.name = `model:${role}`;
-    g.add(model);
-    g.userData.ambientCharacter = {
-      role,
-      url: modelUrl,
-      status: 'loaded',
-      animation: idle.name,
-      height: size.y * scale,
-      dimensions: [normalizedWidth, 1.72, normalizedDepth],
-      axisCorrection: axisCorrection ? 'z-up' : 'y-up',
-      skinnedMeshes: countSkinnedMeshes(model),
-      reducedMotion,
-    };
-  }).catch((error) => {
-    g.userData.ambientCharacter.status = 'fallback';
-    g.userData.ambientCharacter.error = error.message;
-    console.warn(`[attendant] ${role}: mantendo personagem procedural`, error.message);
-  });
-}
-
-function countSkinnedMeshes(root) {
-  let count = 0;
-  root.traverse((node) => { if (node.isSkinnedMesh) count += 1; });
-  return count;
 }
 
 export function buildPharmacy(scene, addTicker, renderer) {
@@ -1043,14 +927,6 @@ export function buildPharmacy(scene, addTicker, renderer) {
   // escuro ("vidro não transparente"). −π/2 vira a frente pra loja.
   propFromGLB('models/candidates/prop_vitrine_v002.glb?v=2', vitrineG, scene, { pos: [8.2, 0, -1.5], rotY: -Math.PI / 2 });
 
-
-  // Personagens ambientais não interativos, em posições usadas anteriormente.
-  attendant(scene, addTicker, -5.2, 1.9, 0x8d99ae, {
-    role: 'counter', modelUrl: ATTENDANT_MODELS.counter, reducedMotion: reducedMotion.matches,
-  });
-  attendant(scene, addTicker, 5.2, 1.9, 0xb08968, {
-    role: 'gondola', modelUrl: ATTENDANT_MODELS.gondola, reducedMotion: reducedMotion.matches,
-  });
 
   // ================= Ambientação =================
 

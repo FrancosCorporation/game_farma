@@ -610,8 +610,8 @@ export const CASES = [
   checklistDominios: ['duracao', 'localizacao', 'caracter', 'febre', 'associados', 'historico', 'fatores', 'medicamentos', 'alergias'],
   redFlagDominios: ['febre', 'associados'],
   condutaGabarito: { tipo: 'encaminhar', mips: [], naoFarm: [] },
-  // O relatório exige aplicar NS1, mas não fornece um resultado para a paciente.
-  testeRapido: { indicado: true, tipo: 'Dengue NS1', resultado: null },
+  // Bento.docx: o resultado positivo só pode ser visto após executar o teste.
+  testeRapido: { indicado: true, tipo: 'Dengue NS1', resultado: 'positivo' },
   dsf: {
     condutaCorreta: 'Recusei o Sonrisal (AAS contraindicado na suspeita de dengue), orientei hidratação e sinais de alarme e encaminhei para avaliação clínica em UBS ou serviço de urgência conforme a triagem',
     encaminhamento: 'UBS ou serviço de urgência conforme sinais de alarme e avaliação clínica; solicitar avaliação médica e hemograma',
@@ -630,7 +630,7 @@ export const CASES = [
   consequencias: {
     vender: { desfecho: 'grave', titulo: 'O Sonrisal da pressa', texto: 'Mariana levou o Sonrisal e voltou ao plantão sem avaliação. O AAS aumenta o risco de sangramento na suspeita de dengue. A oportunidade de investigar sinais de alarme, orientar hidratação e encaminhar para avaliação clínica foi perdida.' },
     sugerir: { desfecho: 'grave', titulo: 'Alívio sem avaliação', texto: 'Você substituiu o Sonrisal por paracetamol e orientou líquidos, mas não encaminhou Mariana para avaliação clínica. A febre pode ceder antes da fase de maior risco; ela precisava de triagem de sinais de alarme e orientação de retorno.' },
-    encaminhar: { desfecho: 'bom', titulo: 'A triagem que mudou o atendimento', texto: 'Você não dispensou Sonrisal. Investigou a febre, a mialgia e as manchas após a dipirona, realizou o teste de triagem NS1 e orientou hidratação, sinais de alarme e avaliação em UBS ou serviço de urgência conforme a triagem. Registrou a conduta na DSF; o resultado do teste, por si só, não determina a gravidade.' },
+    encaminhar: { desfecho: 'bom', titulo: 'A triagem que mudou o atendimento', texto: 'Você não dispensou Sonrisal e encaminhou Mariana para avaliação clínica. O relatório mostra as perguntas, o teste rápido, as orientações e o registro que você efetivamente concluiu.' },
   },
   chips: [
     { label: 'O que sente?', q: 'Me conta o que exatamente você está sentindo?' },

@@ -2,6 +2,7 @@ import { classify, KnowledgeState, warningSignsFromQuestion } from './factGate.j
 import { generatePatientReply } from '../ai/patientReply.js';
 import { generatePreceptorFeedback } from '../ai/preceptorFeedback.js';
 import { scoreCase, starsForScore } from './scoring.js';
+import { clearSavedDsf } from './dsfStorage.js';
 import { evaluateAchievements } from './achievements.js';
 import { fetchNextCase, localizeCase } from '../data/cases.js';
 import { t, getLang } from '../ui/i18n.js';
@@ -135,6 +136,7 @@ export class Game {
       },
       onResetProgress: () => {
         if (!window.confirm(t('menu.zerar.confirm'))) return;
+        clearSavedDsf();
         this.progress.reset();
         this.setPhase(0);
         this.case = null;
@@ -358,6 +360,7 @@ export class Game {
     this.setFase('anamnese');
     this.el['chat-input'].disabled = false;
     this.addBubble('paciente', caseDef.abertura);
+    this.knowledge.observePatientSpeech(caseDef.abertura);
     TTS.speak(caseDef.abertura, caseDef.persona.voz);
     this.lastPatientLine = caseDef.abertura;
     this.renderChips();
@@ -401,6 +404,7 @@ export class Game {
   async onSubmit() {
     const text = this.el['chat-input'].value.trim();
     if (!text || this.busy || this.state !== 'ANAMNESE') return;
+    TTS.stop();
     const interactionVersion = this.interactionVersion;
     const submittedCase = this.case;
     const isCurrentInteraction = () => this.interactionVersion === interactionVersion
@@ -442,6 +446,14 @@ export class Game {
     }
     this.showTyping(false);
     this.history.push({ role: 'assistant', content: reply });
+    this.knowledge.observePatientSpeech(reply);
+    this.renderCobertura();
+    if (!this.queixaRegistrada
+      && ['localizacao', 'duracao'].every((domain) => this.knowledge.askedDomains.has(domain)
+        || this.knowledge.heardDomains.has(domain))) {
+      this.queixaRegistrada = true;
+      this.addSystem(t('sys.queixaRegistrada'));
+    }
     this.lastPatientLine = reply;
     TTS.speak(reply, this.case.persona.voz);
     this.busy = false;
@@ -463,7 +475,7 @@ export class Game {
 
   // ---------- eventos Scoring v2 (F1) — API para as próximas fases (câmera/PC/TLAC/DSF) ----------
   registrarConsultaBulario() {
-    if (this.state === 'ANAMNESE' || this.state === 'DECISAO') {
+    if (!this.consultaBulario && (this.state === 'ANAMNESE' || this.state === 'DECISAO')) {
       this.consultaBulario = true;
       this.addSystem(t('sys.bulario'));
     }
@@ -472,6 +484,10 @@ export class Game {
   registrarTesteRapido(resultado) {
     if (this.state !== 'ANAMNESE' && this.state !== 'DECISAO') return;
     this.testeRapido = { executado: true, resultado: resultado || null };
+    if (this.case.id === 'carla_dengue') {
+      this.addSystem(t('tlac.resultadoComputador'));
+      return;
+    }
     const { message, isPositive } = buildTesteRapidoSystemMessage(
       resultado,
       this.case.testeRapido?.tipo,

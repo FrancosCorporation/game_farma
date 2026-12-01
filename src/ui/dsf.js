@@ -6,6 +6,11 @@ import { lockModalFocus, restoreFocus } from './focus.js';
 import { listSavedDsf, saveDsf } from '../core/dsfStorage.js';
 
 const $ = (id) => document.getElementById(id);
+const localDateISO = () => {
+  const date = new Date();
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
 
 const ehArbovirose = (caso) =>
   Boolean(caso.testeRapido?.indicado) && /dengue|zika|chikungunya|arbovir/i.test(caso.testeRapido?.tipo || '');
@@ -24,10 +29,20 @@ export function initDsf({ game, aoFechar }) {
   const statusSalvar = $('dsf-save-status');
   const elConduta = $('dsf-conduta');
   const btnEmitir = $('btn-dsf-emitir');
+  const btnSalvar = $('btn-dsf-salvar');
+  const btnVoltar = $('btn-dsf-voltar');
   let atendimentoAtual = null;
   let focoAnterior = null;
   let liberarPreview = null;
   let registroAtual = null;
+  let previewSalva = false;
+
+  function atualizarAcoesPreview(salva) {
+    previewSalva = salva;
+    btnSalvar.hidden = salva;
+    btnVoltar.dataset.i18n = salva ? 'dsf.voltarAtendimento' : 'dsf.voltar';
+    btnVoltar.textContent = t(btnVoltar.dataset.i18n);
+  }
 
   const atualizarEmitir = () => { btnEmitir.disabled = !elConduta.value.trim(); };
 
@@ -83,10 +98,9 @@ export function initDsf({ game, aoFechar }) {
       elConduta.value = '';
       $('dsf-hipotese').value = '';
     }
-    const nomeRegistro = caso.persona.nomeCivil
-      ? `${caso.persona.nomeCivil} (${caso.persona.nome})` : caso.persona.nome;
+    const nomeRegistro = caso.persona.nome;
     $('dsf-paciente').value = `${nomeRegistro}, ${caso.persona.idade}${t('chat.anos')}`;
-    $('dsf-data').value = new Date().toISOString().slice(0, 10);
+    $('dsf-data').value = localDateISO();
     $('dsf-queixa').value = caso.pedido;
     // No caso jogável, o encaminhamento é uma decisão do estudante: pré-preencher
     // o gabarito aqui entregaria a resposta antes da triagem.
@@ -134,7 +148,7 @@ export function initDsf({ game, aoFechar }) {
       ...(registroAtual?.id ? { id: registroAtual.id } : {}),
       caseId: game.case.id,
       patient: $('dsf-paciente').value,
-      date: $('dsf-data').value || new Date().toISOString().slice(0, 10),
+      date: $('dsf-data').value || localDateISO(),
       complaint: game.case.pedido,
       assessment: $('dsf-hipotese').value.trim(),
       conduct: elConduta.value.trim(),
@@ -143,6 +157,7 @@ export function initDsf({ game, aoFechar }) {
       text: texto,
     };
     renderPreview(registroAtual);
+    atualizarAcoesPreview(false);
     painel.hidden = true;
     preview.hidden = false;
     liberarPreview?.();
@@ -199,12 +214,13 @@ export function initDsf({ game, aoFechar }) {
         }
         atualizarEmitir();
         renderPreview(entry);
+        atualizarAcoesPreview(true);
         statusSalvar.hidden = true;
         painel.hidden = true;
         preview.hidden = false;
         liberarPreview?.();
         liberarPreview = lockModalFocus(preview);
-        $('btn-dsf-salvar').focus();
+        btnVoltar.focus();
       });
       box.appendChild(button);
     }
@@ -212,14 +228,22 @@ export function initDsf({ game, aoFechar }) {
 
   elConduta.addEventListener('input', atualizarEmitir);
   btnEmitir.addEventListener('click', emitir);
-  $('btn-dsf-salvar').addEventListener('click', () => {
+  btnSalvar.addEventListener('click', () => {
     const saved = registroAtual && saveDsf(registroAtual);
     if (saved) registroAtual = saved;
     statusSalvar.textContent = t(saved ? 'dsf.salvo' : 'dsf.save.error');
     statusSalvar.hidden = false;
-    if (saved) renderSalvas();
+    if (saved) {
+      renderSalvas();
+      atualizarAcoesPreview(true);
+      btnVoltar.focus();
+    }
   });
-  $('btn-dsf-voltar').addEventListener('click', () => {
+  btnVoltar.addEventListener('click', () => {
+    if (previewSalva) {
+      fechar();
+      return;
+    }
     preview.hidden = true;
     liberarPreview?.();
     liberarPreview = null;
