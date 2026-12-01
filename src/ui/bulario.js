@@ -1,6 +1,7 @@
 // F2 — Painel do computador: consulta de bulário/diretrizes do caso (registra +10 via game).
 import { t } from './i18n.js';
 import { SFX } from '../audio/sfx.js';
+import { lockModalFocus, restoreFocus } from './focus.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +15,7 @@ export function initBulario({ game, aoFechar }) {
   const painel = $('bulario');
   const corpo = $('bulario-corpo');
   let focoAnterior = null;
+  let liberarModal = null;
 
   const card = (html, cls = '') => `<div class="bulario-card ${cls}">${html}</div>`;
   const h = (txt) => `<h3 class="text-xs uppercase tracking-wide text-slate-400 mb-1">${txt}</h3>`;
@@ -49,16 +51,20 @@ export function initBulario({ game, aoFechar }) {
     if (!game.consultaBulario) game.registrarConsultaBulario();
     render(caso);
     painel.hidden = false;
+    liberarModal?.();
+    liberarModal = lockModalFocus(painel);
     $('btn-bulario-fechar').focus();
   }
 
   function fechar() {
     if (painel.hidden) return;
     painel.hidden = true;
+    liberarModal?.();
+    liberarModal = null;
     const retorno = focoAnterior;
     focoAnterior = null;
     aoFechar?.();
-    if (retorno instanceof HTMLElement && retorno.isConnected && !retorno.matches(':disabled') && retorno.getClientRects().length) retorno.focus();
+    restoreFocus(retorno, $('btn-hud-pc')); 
   }
 
   $('btn-bulario-fechar').addEventListener('click', () => {

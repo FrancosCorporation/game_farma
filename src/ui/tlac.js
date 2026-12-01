@@ -76,6 +76,8 @@ export function initTlac({ game, pov, pharmacy, aoFechar }) {
 
   function concluir(caso) {
     concluido = true;
+    elResultado.setAttribute('role', 'status');
+    elResultado.setAttribute('aria-live', 'polite');
     elTimer.hidden = true;
     painel.classList.remove('tlac-cena-3d');
     const resultado = caso.testeRapido.resultado;
