@@ -3,6 +3,7 @@
 // a chamada fetch do módulo passa pelo Chromium e pelo endpoint HTTP simulado.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -51,7 +52,7 @@ try {
   }
   assert.equal(ready, true, 'Vite starts for the isolated browser test');
 
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}) });
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -217,6 +218,27 @@ try {
   assert.equal(stoppedPlayback.paused, true, 'stop pauses the active audio');
   assert.equal(stoppedPlayback.currentTime, 0, 'stop rewinds the active audio');
   assert.equal(stoppedPlayback.nativeCallsAfterStop, 0, 'stop prevents fallback from starting afterward');
+  const consecutive = await page.evaluate(async () => {
+    window.__qaAudioMode = 'hold';
+    const waitActive = async () => {
+      const deadline = performance.now() + 5000;
+      while (!window.__qaTTS._activeAudio && performance.now() < deadline) await new Promise(resolve => setTimeout(resolve, 10));
+      if (!window.__qaTTS._activeAudio) throw new Error('audio did not start');
+    };
+    const first = window.__qaTTS.play('primeira resposta sucessiva');
+    await waitActive();
+    const second = window.__qaTTS.play('segunda resposta sucessiva');
+    await waitActive();
+    const third = window.__qaTTS.play('terceira resposta sucessiva');
+    await waitActive();
+    const prior = await Promise.all([first, second]);
+    const latest = window.__qaTTS._activeAudio;
+    window.__qaTTS.stop();
+    return { prior, activeLatest: Boolean(latest), third: await third };
+  });
+  assert.deepEqual(consecutive.prior, [false, false], 'two previous lines are cancelled');
+  assert.equal(consecutive.activeLatest, true, 'latest line is active');
+  assert.equal(consecutive.third, false, 'latest line can be stopped');
   assert.deepEqual(pageErrors, [], 'the real TTS module runs without page errors');
 
   console.log('✅ TTS Chromium QA: asset/API fallback, native speech, language cache and stop PASS');
