@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,7 +38,7 @@ for (const source of currentDocs) {
     }
     checked++;
     try {
-      await readFile(resolved);
+      await stat(resolved); // arquivos e pastas são destinos válidos
     } catch {
       errors.push(`${source}: destino local ausente: ${match[1]}`);
     }

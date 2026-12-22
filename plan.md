@@ -3,6 +3,8 @@ Atualizado em 01/12/2026. Esta rodada planeja a experiência visual e a jogabili
 
 ## Catálogo e sequência de execução
 
+**16 objetivos de game no catálogo ativo.** Prioridades: **P0: 1, P1: 11, P2: 4, P3: 0**. Estados dos objetivos de game: **Pendente: 5, Parcial: 1, Bloqueado externo: 0, Concluído: 6**. Outros 4 estão em Planejado.
+
 | ID | Entrega | Prioridade | Ponto de intervenção | Dependência | Critério de saída | Estado |
 |---|---|---|---|---|---|---|
 | FC-101 | Reproduzir o jogo localmente | P0 | `public/`, lockfile, `scripts/public_build_assets.mjs` | — | Build íntegro e primeiro atendimento local | Parcial |
