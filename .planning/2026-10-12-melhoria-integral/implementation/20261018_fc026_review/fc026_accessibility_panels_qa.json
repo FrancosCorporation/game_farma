@@ -1,0 +1,173 @@
+{
+  "id": "FC-026",
+  "title": "Accessibility browser QA for TLAC, DSF, and decision panels",
+  "status": "passed",
+  "startedAt": "2026-11-22T15:13:53.848Z",
+  "finishedAt": "2026-11-22T15:14:12.676Z",
+  "durationMs": 18828,
+  "command": "npm run qa:accessibility:panels",
+  "gpuDisabled": false,
+  "fixture": "Isolated UI fixture; Three.js bootstrap is intercepted and WebGL is outside this QA scope.",
+  "scenarios": [
+    {
+      "viewport": "1280x800",
+      "language": "pt",
+      "status": "passed",
+      "result": "PASS",
+      "progress": {
+        "current": "uncaught page and console error check",
+        "completed": [
+          "fixture, styles, and panel modules initialized",
+          "TLAC focus, keyboard boundary, inert state, and non-indication checks",
+          "DSF editor and preview focus, keyboard, and axe checks",
+          "DSF Escape and focus restoration checks",
+          "decision panel focus, hidden-fact boundary, keyboard, and axe checks",
+          "uncaught page and console error check"
+        ]
+      },
+      "startedAt": "2026-11-22T15:13:54.932Z",
+      "checks": [
+        "TLAC focus and keyboard boundary",
+        "DSF editor and preview focus/keyboard",
+        "decision panel focus and hidden-fact boundary",
+        "axe WCAG 2.1 A/AA",
+        "zero uncaught page/console errors"
+      ],
+      "durationMs": 7370,
+      "finishedAt": "2026-11-22T15:14:02.301Z"
+    },
+    {
+      "viewport": "1280x800",
+      "language": "en",
+      "status": "passed",
+      "result": "PASS",
+      "progress": {
+        "current": "uncaught page and console error check",
+        "completed": [
+          "fixture, styles, and panel modules initialized",
+          "TLAC focus, keyboard boundary, inert state, and non-indication checks",
+          "DSF editor and preview focus, keyboard, and axe checks",
+          "DSF Escape and focus restoration checks",
+          "decision panel focus, hidden-fact boundary, keyboard, and axe checks",
+          "uncaught page and console error check"
+        ]
+      },
+      "startedAt": "2026-11-22T15:14:02.303Z",
+      "checks": [
+        "TLAC focus and keyboard boundary",
+        "DSF editor and preview focus/keyboard",
+        "decision panel focus and hidden-fact boundary",
+        "axe WCAG 2.1 A/AA",
+        "zero uncaught page/console errors"
+      ],
+      "durationMs": 3817,
+      "finishedAt": "2026-11-22T15:14:06.120Z"
+    },
+    {
+      "viewport": "390x844",
+      "language": "pt",
+      "status": "passed",
+      "result": "PASS",
+      "progress": {
+        "current": "uncaught page and console error check",
+        "completed": [
+          "fixture, styles, and panel modules initialized",
+          "TLAC focus, keyboard boundary, inert state, and non-indication checks",
+          "DSF editor and preview focus, keyboard, and axe checks",
+          "DSF Escape and focus restoration checks",
+          "decision panel focus, hidden-fact boundary, keyboard, and axe checks",
+          "uncaught page and console error check"
+        ]
+      },
+      "startedAt": "2026-11-22T15:14:06.120Z",
+      "checks": [
+        "TLAC focus and keyboard boundary",
+        "DSF editor and preview focus/keyboard",
+        "decision panel focus and hidden-fact boundary",
+        "axe WCAG 2.1 A/AA",
+        "zero uncaught page/console errors"
+      ],
+      "durationMs": 3500,
+      "finishedAt": "2026-11-22T15:14:09.620Z"
+    },
+    {
+      "viewport": "390x844",
+      "language": "en",
+      "status": "passed",
+      "result": "PASS",
+      "progress": {
+        "current": "uncaught page and console error check",
+        "completed": [
+          "fixture, styles, and panel modules initialized",
+          "TLAC focus, keyboard boundary, inert state, and non-indication checks",
+          "DSF editor and preview focus, keyboard, and axe checks",
+          "DSF Escape and focus restoration checks",
+          "decision panel focus, hidden-fact boundary, keyboard, and axe checks",
+          "uncaught page and console error check"
+        ]
+      },
+      "startedAt": "2026-11-22T15:14:09.620Z",
+      "checks": [
+        "TLAC focus and keyboard boundary",
+        "DSF editor and preview focus/keyboard",
+        "decision panel focus and hidden-fact boundary",
+        "axe WCAG 2.1 A/AA",
+        "zero uncaught page/console errors"
+      ],
+      "durationMs": 2960,
+      "finishedAt": "2026-11-22T15:14:12.579Z"
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": "scripts/qa_accessibility_panels.mjs",
+      "sha256": "3f580bfcd4d8e528796293ecdda74335ec418a614ce87b21370c5f968b7e7709"
+    },
+    {
+      "path": "package.json",
+      "sha256": "8473e00347bfe103417c43c9ac11b15e550532950ce830df76c8ce594a4ca773"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "f02d20317bd39c62fc0ba03ec80780446b5774fae6face166b2d0d9565818daf"
+    },
+    {
+      "path": "src/styles.css",
+      "sha256": "56abb9068f99f6dbf10bc66c1436ee9532337a4bce892daf12e1dbbcc9fb62c6"
+    },
+    {
+      "path": "src/ui/tlac.js",
+      "sha256": "638fc6f40bea0eeebfc4aa50362183bc0cde8fa9fb84397185271ff02e8b766b"
+    },
+    {
+      "path": "src/ui/dsf.js",
+      "sha256": "a3ad74fc07d071895d0406efb1be9500c2ebf26cea8c87119658bb740e40b7b9"
+    },
+    {
+      "path": "src/ui/i18n.js",
+      "sha256": "447aedcd3f630e1aa7c3eb5924b47a0581c7419232e26ff18968e0358c6b75e1"
+    },
+    {
+      "path": "src/ui/focus.js",
+      "sha256": "aa6b48d76d66c33b090c118a04f52439b23dfcc61142f708734328ed8462838b"
+    },
+    {
+      "path": "src/ui/decisionPanel.js",
+      "sha256": "bf9fac49dab77960a738137cda37f03b6bfbdd52d866cfc7fc87de293f3e06de"
+    },
+    {
+      "path": "src/ui/decisionFlags.js",
+      "sha256": "ca52794c5b3d4e48e70a48074e19110149488013d1089a83ebe7803ddaa36206"
+    },
+    {
+      "path": "src/ui/tlacResult.js",
+      "sha256": "2c3b4ef18e0034feb02ece2d4211ca2226bea3b5d274a478bdf4ff498e38c45f"
+    },
+    {
+      "path": "src/audio/sfx.js",
+      "sha256": "c293a9dc73350d2fa1810620d7b384a509a1886e370c6a116738b992797e4916"
+    }
+  ],
+  "failure": null,
+  "evidencePath": ".planning/2026-10-12-melhoria-integral/implementation/20261018_fc026_review/fc026_accessibility_panels_qa.json"
+}
