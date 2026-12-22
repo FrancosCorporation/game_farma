@@ -112,3 +112,39 @@ Checkpoint 01/12/2026 — FC-114: QA na versão 1.4.0 publicada concluiu o percu
 Checkpoint 01/12/2026 — No DNS de produção, o computador recebeu foco ao abrir, manteve o foco no painel por Shift+Tab e devolveu o foco ao botão de origem ao fechar por Escape. ADB continua sem aparelho conectado; o aceite em celular físico permanece pendente.
 
 Checkpoint 01/12/2026 — FC-114 concluído tecnicamente: três perguntas sucessivas no DNS com narração ativada receberam respostas e registraram eventos de reprodução e pausa. Junto aos testes com áudio indisponível, fluxo completo, foco e acessibilidade já registrados, isso cobre a continuidade prevista. Aceite visual em aparelho físico continua independente, ainda sem aparelho conectado.
+
+## Consolidado em 22/12/2026
+
+Extraído dos documentos soltos do projeto; a origem está entre parênteses. Os originais estão em `.quarentena/2026-12-22/game_farma/` e no histórico do git. Datas e estados são os da época de cada documento.
+
+- Verificar se já existem skills cadastradas para Blender/Unity MCP no banco interno (Sitecore/Gate) (.opencode/MCP_SETUP.md)
+- Cadastrar novas skills se não existirem: `blender-mcp` (modelagem 3D, geração de assets, materiais, cenas) e `unity-mcp` (criação de cenas, GameObjects, scripts C#, assets, builds) (.opencode/MCP_SETUP.md)
+- Realizar Fit/Gap Analysis: mapear capabilities de cada MCP, identificar overlap com skills existentes, documentar novos casos de uso para jogos (.opencode/MCP_SETUP.md)
+- Configurar conexão TCP do unity-mcp no opencode (porta padrão a verificar nas configurações do Unity) (.opencode/MCP_SETUP.md)
+- Revisão clínica será realizada durante o teste do jogo (definido pelo usuário) (docs/evidencias/bento-pontuacao-20261130.md)
+- Configurar Vercel WAF/rate limiting e limites de gasto do provedor antes de maior tráfego (docs/evidencias/vercel-failover-20261130.md)
+- Aceite visual em aparelho físico e revisão clínica ampla continuam fora do escopo desta entrega (docs/evidencias/vercel-failover-20261130.md)
+- Executar próxima entrega aberta: selecionar ID, registrar resultado esperado, arquivos e validação necessária; executar até resultado verificável ou dependência concreta (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Atualizar estado no catálogo e checkpoint ao fim da entrega; continuar próxima tarefa viável dentro do pedido vigente (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Incorporar parecer profissional identificado para 14 casos (PT/EN, bulário, TLAC, DSF, gabaritos) e corrigir divergências após revisão clínica (FC-006) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Resolver divergência da ficha da gôndola, papel, aceite das posições e circulação para fechar integração final dos atendentes C5 (FC-018) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Promover candidato v3 do balcão (hash 762971a0a4df21bc6ded13d1d7d0f7afad9e620e7e944d833c82a7382dab7b6f) após aceite visual/papel/identidade e benchmark físico (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Completar revisão humana O0–O8 e touch/desempenho físicos para FC-019 (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Medir memória GPU/FPS e custo no aparelho físico para FC-023 (cache LRU ≤2, 42 trocas, 3 rodadas) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Obter aceite humano de timbre/prosódia no aparelho para FC-024 (narração Microsoft Edge TTS) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Repetir Android QA quando jogo puder permanecer em primeiro plano (rodada anterior inconclusiva após 13/14 debriefs com aba em segundo plano) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Restaurar 14 casos jogáveis: remover id de ACTIVE_CASE_IDS e devolver casos/pacientes das 4 fases fixas (decisão temporária 24/10/2026) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Decidir sobre Sonrisal 500 mg vs 325 mg AAS por comprimido: busca Anvisa 13/10/2026 não encontrou SORRISAL; há SONRISAL ativo (registro 192900011) e SAL DE SONRISAL ativo (192900015) (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Definir resultado do exame Dengue NS1 para Mariana: responsável confirmou negação dos 4 sinais de alarme; resultado continua não especificado, nenhuma positividade presumida (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Não reativar clones legados nem descartar os dois atendentes do objetivo FC-018 (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Não multiplicar método reprovado pelo elenco: suavização global/Taubin, DQ, remoção de faces/patches, transferências genéricas de pesos, atenuação/congelamento de tracks, aumento de LOD, rigidificação por pluralidade (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-025: Revisar ditado e troca de idioma — pendente microfone real PT/EN, permissão negada, cancelamento e saída do caso; texto sempre utilizável (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-026: Validar acessibilidade dos demais painéis — pendente TalkBack/Orca leitura/gestos por pessoa e touch físico (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-027: Aprimorar onboarding e feedback de atendimento — pendente conversa manual do usuário, handset/aceites humanos e clínicos (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-032: Medir desempenho em dispositivo real — bloqueado externo; falta handset para FPS/frame time/memória/custo e aceite touch (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-006: Revisão clínica dos 14 pacientes — aguarda parecer de profissional identificado; dossiê em `docs/VALIDACAO_CLINICA.md` (docs/historico/plan-antes-da-auditoria-20261121.md)
+- FC-018/019/023/025–027/032: Exigem aparelho/pessoa para medições, voz, microfone, touch ou leitor de tela (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Obter complemento do roteiro Mariana: resultado NS1 e respostas a sinais de alarme ausentes dos DOCX (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Aceite visual/auditivo e handset físico ainda faltam para encerramento (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Próxima ação: obter parecer clínico identificado, aceites humanos e handset físico para gates aplicáveis (docs/historico/plan-antes-da-auditoria-20261121.md)
+- Não declarar game concluído enquanto algum gate obrigatório faltar; registrar estado como pendente (docs/historico/plan-antes-da-auditoria-20261121.md)
