@@ -18,6 +18,7 @@ import { LLMClient, loadLLMConfig, saveLLMConfig } from './ai/llm.js';
 import { initAtendimento } from './ui/atendimento.js';
 import { t, getLang } from './ui/i18n.js';
 import { CASE_INDEX, ACTIVE_CASES } from './data/cases.js';
+import { startCaseWithAvatar } from './core/avatarCaseStart.js';
 import { BOOT_MODEL, REVIEW_CANDIDATE_MODELS, modelForCaseId } from './data/patientAssets.js';
 
 const $ = (id) => document.getElementById(id);
@@ -147,22 +148,28 @@ export function startApp() {
   let failedAvatarCase = null;
   game.startCase = async function (caseDef, opts) {
     pharmacy.setCase(caseDef, getLang() === 'en');
-    try {
-      const modelo = await preloadAvatar(caseDef?.id);
-      if (modelo) await mountAvatar(modelo);
-    } catch (e) {
-      // Falha explícita; não iniciar um caso usando a identidade do avatar anterior.
-      console.error(`[startCase] GLB do caso falhou (${caseDef?.id}):`, e);
-      game.lastAvatarError = String(e?.message || e);
-      failedAvatarCase = { caseDef, opts, phaseIdx: game.phaseIdx };
-      $('patient-load-error').hidden = false;
-      $('menu').hidden = false;
-      return; // Retry the same case instead of attending with another person's mesh.
-    }
-    failedAvatarCase = null;
-    game.lastAvatarError = null;
-    $('patient-load-error').hidden = true;
-    return startCaseBase(caseDef, opts);
+    return startCaseWithAvatar({
+      caseDef,
+      opts,
+      mountCaseAvatar: async () => {
+        const modelo = await preloadAvatar(caseDef?.id);
+        if (modelo) await mountAvatar(modelo);
+      },
+      begin: () => {
+        failedAvatarCase = null;
+        game.lastAvatarError = null;
+        $('patient-load-error').hidden = true;
+        return startCaseBase(caseDef, opts);
+      },
+      onFailure: (e, retryOpts) => {
+        // Falha explícita; não iniciar um caso usando a identidade do avatar anterior.
+        console.error(`[startCase] GLB do caso falhou (${caseDef?.id}):`, e);
+        game.lastAvatarError = String(e?.message || e);
+        failedAvatarCase = { caseDef, opts: retryOpts, phaseIdx: game.phaseIdx };
+        $('patient-load-error').hidden = false;
+        $('menu').hidden = false;
+      },
+    });
   };
 
   TTS.init();

@@ -10,9 +10,7 @@ export function selectNextCaseId({ pool, completedIds = [], previousCaseId, rand
   const notCompleted = pool.filter((id) => !completed.has(id));
   if (notCompleted.length > 0) return notCompleted[0];
 
-  let id;
-  do {
-    id = pool[(random() * pool.length) | 0];
-  } while (pool.length > 1 && id === previousCaseId);
-  return id;
+  const alternatives = pool.filter((id) => id !== previousCaseId);
+  const candidates = alternatives.length ? alternatives : pool;
+  return candidates[(random() * candidates.length) | 0];
 }

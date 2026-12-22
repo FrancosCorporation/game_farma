@@ -98,3 +98,15 @@ export function shouldRenderFrame(now, lastFrameAt, maxFps) {
   return current - previous >= (1000 / rate) - 0.5;
 }
 
+/**
+ * Marca de tempo a guardar após renderizar. Avança um intervalo exato para que a
+ * sobra conte no próximo quadro (90/144 Hz mantêm a média de maxFps); depois de
+ * uma pausa longa recomeça em `now`, sem rajada de quadros atrasados.
+ */
+export function nextFrameMark(now, lastFrameAt, maxFps) {
+  const interval = 1000 / Number(maxFps);
+  const elapsed = now - lastFrameAt;
+  if (!Number.isFinite(interval) || interval <= 0 || !Number.isFinite(elapsed) || elapsed >= interval * 2) return now;
+  return lastFrameAt + interval;
+}
+

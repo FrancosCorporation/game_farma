@@ -42,7 +42,7 @@
       <button id="btn-hud-tlac" class="btn-ghost text-xs" data-i18n="acoes.tlac">🧪 Teste Rápido</button>
       <button id="btn-hud-dsf" class="btn-ghost text-xs" data-i18n="acoes.dsf">📄 Gerar Declaração</button>
       <button id="btn-hud-paciente" hidden class="btn-ghost text-xs text-teal-300 border-teal-400/30" data-i18n="acoes.paciente">↩ Voltar ao balcão</button>
-      <span id="pov-dica" class="hidden md:inline text-[10px] text-slate-500" data-i18n="pov.dica">Arraste para olhar ao redor · 1/2/3 trocam de ponto</span>
+      <span id="pov-dica" class="hidden md:inline text-[10px] text-slate-300" data-i18n="pov.dica">Arraste para olhar ao redor · 1/2/3 trocam de ponto</span>
     </div>
 
     <!-- Direcional de toque para caminhar pelo cenário sem teclado. -->
@@ -70,7 +70,7 @@
     <!-- Dica fixa de controles (rodapé esquerdo, sutil) -->
     <div id="dica-controles" class="absolute bottom-0 left-0 right-0 z-[5] pointer-events-none
          flex justify-center pb-1 opacity-60 hover:opacity-95 transition-opacity">
-      <div class="text-[10px] text-slate-500 bg-slate-950/50 backdrop-blur-sm rounded-t-lg px-3 py-1 border-t border-x border-white/5"
+      <div class="text-[10px] text-slate-300 bg-slate-950/50 backdrop-blur-sm rounded-t-lg px-3 py-1 border-t border-x border-white/5"
            data-i18n-html="controls.hint">
         🖱️ arrastar=olhar · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>=andar · <kbd>E</kbd>=interagir · <kbd>1</kbd>=paciente <kbd>2</kbd>=PC <kbd>3</kbd>=mesa · <kbd>R</kbd>=repetir fala · <kbd>Esc</kbd>=fechar
       </div>
@@ -88,7 +88,7 @@
             <span data-i18n="chat.digitando">digitando…</span>
           </div>
         </div>
-        <div id="chat-contador" class="ml-auto text-xs text-slate-500 shrink-0">0/30</div>
+        <div id="chat-contador" class="ml-auto text-xs text-slate-300 shrink-0">0/30</div>
         <button id="btn-chat-toggle" type="button" class="btn-ghost mobile-chat-toggle"
                 aria-expanded="true" aria-controls="chat" title="Ampliar o cenário">Ver cena</button>
       </div>
@@ -96,7 +96,7 @@
       <div id="chat-log" role="log" aria-live="polite" data-i18n-aria="chat.logAria" aria-label="Conversa com o cliente"
            class="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2 scroll-smooth"></div>
 
-      <div id="chat-cobertura" class="px-3 pb-1 text-[11px] text-slate-500 min-h-[1rem]"></div>
+      <div id="chat-cobertura" class="px-3 pb-1 text-[11px] text-slate-300 min-h-[1rem]"></div>
       <div id="chat-chips" class="flex flex-wrap gap-1.5 px-3 pb-1"></div>
 
       <button id="btn-decisao" hidden

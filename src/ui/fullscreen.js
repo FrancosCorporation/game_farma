@@ -115,6 +115,10 @@ export function initFullscreenButton() {
   document.addEventListener('farmacheck:langchange', syncButton, { signal });
   window.addEventListener('resize', positionButton, { signal });
   window.addEventListener('orientationchange', positionButton, { signal });
+  // A conversa abre, recolhe e fecha sem mudar o tamanho da janela.
+  const layoutObserver = new MutationObserver(positionButton);
+  layoutObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  signal.addEventListener('abort', () => layoutObserver.disconnect(), { once: true });
 
   const ui = document.getElementById('ui');
   if (ui) ui.appendChild(wrapper);

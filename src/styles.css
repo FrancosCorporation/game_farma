@@ -169,12 +169,20 @@
                 color:#99f6e4; font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
 .menu-topline button { font-size:.9rem; font-weight:600; letter-spacing:normal; text-transform:none; white-space:normal; }
 .menu-reset { width:100%; margin-top:.65rem; color:#fecaca; border-color:rgba(252,165,165,.4); font-size:.9rem; }
+/* O aviso acompanha o botão fixo: em tela baixa ele ficava atrás dele ou fora da rolagem. */
+#patient-load-error:not([hidden]) { position:sticky; bottom:4.75rem; z-index:3; margin:.75rem 0; padding:.65rem .9rem; border:1px solid #f59e0b; border-radius:.6rem; background:#3b2506; color:#fde68a; font-weight:600; }
 #menu #btn-iniciar { position:sticky; bottom:.75rem; z-index:2; box-shadow:0 0 0 .45rem #0b1d29,0 12px 25px rgba(0,0,0,.35); }
 .menu-settings { border:1px solid rgba(148,163,184,.26); border-radius:.8rem; background:#0c2631; padding:.7rem .9rem; }
 .menu-settings > summary { color:#99f6e4; cursor:pointer; font-weight:700; font-size:.95rem; }
 .menu-settings[open] > summary { margin-bottom:1rem; }
 @media (max-width:480px) { .menu-topline { align-items:flex-start; flex-direction:column; } }
 body:has(#capa:not([hidden])) #fullscreen-controls { display:none; }
+/* Com o menu aberto o chat está coberto: o botão vai para o canto, fora do cartão. */
+body:has(#menu:not([hidden])) #fullscreen-controls { top:12px !important; right:12px !important; }
+@media (max-width:1023px) {
+  body:has(#menu:not([hidden])) .fs-btn span { display:none; }
+  .menu-topline { padding-right:3.25rem; }
+}
 
 @media (max-width:639px) and (orientation:portrait) {
   .capa-backdrop { display:block; overflow-y:auto; background:#071a29; }
@@ -413,6 +421,14 @@ body:has(#capa:not([hidden])) #fullscreen-controls { display:none; }
   color: #f0fdfa;
   font-weight: 700;
 }
+
+/* Tela larga: o chat ocupa 400px à direita; dicas e ações ficam só sobre a cena. */
+@media (min-width: 1001px), (min-width: 640px) and (min-height: 501px) {
+  .in-atendimento #acoes { right: calc(400px + .75rem); }
+  .in-atendimento #dica-controles { right: 400px; }
+  .in-atendimento #hint-e { left: calc((100% - 400px) / 2); bottom: 7rem; width: max-content; max-width: calc(100% - 400px - 1.5rem); }
+}
+@media (min-width: 640px) and (max-width: 1279px) { #pov-dica { display: none; } }
 
 /* Atendimento em telas compactas: cena, ações e conversa em áreas separadas. */
 @media (max-width: 639px), (max-height: 500px) and (max-width: 1000px) {

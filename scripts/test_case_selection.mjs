@@ -15,16 +15,19 @@ assert.deepEqual(buildPhaseCaseOrder({ casos: [] }, caseCatalog), [],
 assert.equal(selectNextCaseId({ pool: ['ana', 'jose'], completedIds: ['ana'] }), 'jose',
   'prioriza o primeiro caso ainda não concluído');
 
-const randomValues = [0.1, 0.9];
-let randomCalls = 0;
 const repeatedPoolSelection = selectNextCaseId({
   pool: ['ana', 'jose'],
   completedIds: new Set(['ana', 'jose']),
   previousCaseId: 'ana',
-  random: () => randomValues[randomCalls++],
+  random: () => 0,
 });
-assert.equal(repeatedPoolSelection, 'jose', 'sorteia novamente para não repetir o último caso quando há alternativa');
-assert.equal(randomCalls, 2);
+assert.equal(repeatedPoolSelection, 'jose', 'RNG constante não repete o último caso quando há alternativa');
+assert.equal(selectNextCaseId({
+  pool: ['ana', 'ana'],
+  completedIds: ['ana'],
+  previousCaseId: 'ana',
+  random: () => 0,
+}), 'ana', 'termina quando todas as entradas são o caso anterior');
 
 assert.equal(selectNextCaseId({
   pool: ['ana'],

@@ -1,7 +1,7 @@
 {
   "name": "farmacheck-web",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "FarmaCheck — O Desafio da Anamnese (simulador web 3D de farmácia com IA llama.cpp)",
   "type": "module",
   "scripts": {
@@ -102,6 +102,7 @@
     "test:cast-provenance": "node scripts/test_cast_provenance.mjs",
     "test:case-service": "node scripts/test_case_service.mjs",
     "test:case-selection": "node scripts/test_case_selection.mjs",
+    "test:avatar-case-start": "node scripts/test_avatar_case_start.mjs",
     "test:roadmap-catalog": "node scripts/test_roadmap_catalog.mjs",
     "test:fact-gate-scoring": "node scripts/test_fact_gate_scoring.mjs",
     "test:avatar-lifecycle": "node scripts/test_avatar_lifecycle.mjs",

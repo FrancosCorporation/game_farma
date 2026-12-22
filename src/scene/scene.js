@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { setupFX } from './fx.js';
-import { readQuality, resolveQuality, shouldRenderFrame, writeQuality } from './qualitySettings.js';
+import { readQuality, resolveQuality, nextFrameMark, shouldRenderFrame, writeQuality } from './qualitySettings.js';
 
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -79,7 +79,7 @@ export function createScene(canvas) {
       requestAnimationFrame(frame);
       return;
     }
-    lastFrameAt = now;
+    lastFrameAt = nextFrameMark(now, lastFrameAt, quality.maxFps);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     if (!povControl.owned && !quality.reducedMotion) {

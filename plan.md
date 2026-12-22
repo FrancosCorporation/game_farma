@@ -3,16 +3,16 @@ Atualizado em 01/12/2026. Esta rodada planeja a experiência visual e a jogabili
 
 ## Catálogo e sequência de execução
 
-**16 objetivos de game no catálogo ativo.** Prioridades: **P0: 1, P1: 11, P2: 4, P3: 0**. Estados dos objetivos de game: **Pendente: 5, Parcial: 1, Bloqueado externo: 0, Concluído: 6**. Outros 4 estão em Planejado.
+**16 objetivos de game no catálogo ativo.** Prioridades: **P0: 1, P1: 11, P2: 4, P3: 0**. Estados dos objetivos de game: **Pendente: 2, Parcial: 2, Bloqueado externo: 0, Concluído: 8**. Outros 4 estão em Planejado.
 
 | ID | Entrega | Prioridade | Ponto de intervenção | Dependência | Critério de saída | Estado |
 |---|---|---|---|---|---|---|
 | FC-101 | Reproduzir o jogo localmente | P0 | `public/`, lockfile, `scripts/public_build_assets.mjs` | — | Build íntegro e primeiro atendimento local | Parcial |
-| FC-102 | Corrigir cadência em telas de alta frequência | P1 | `src/scene/scene.js`, `qualitySettings.js` | — | Cadências simuladas corretas e chegada estável no navegador | Pendente |
-| FC-106 | Propagar falha de abertura do atendimento | P1 | `src/app.js`, `src/core/game.js` | FC-101 | GLB ausente indica falha e retry abre o mesmo caso | Pendente |
+| FC-102 | Corrigir cadência em telas de alta frequência | P1 | `src/scene/scene.js`, `qualitySettings.js` | — | Cadências simuladas corretas e chegada estável no navegador | Parcial |
+| FC-106 | Propagar falha de abertura do atendimento | P1 | `src/app.js`, `src/core/game.js` | FC-101 | GLB ausente indica falha e retry abre o mesmo caso | Concluído |
 | FC-103 | Reduzir espera até Mariana | P1 | `src/app.js`, `src/data/patientAssets.js` | FC-101 | Comparação fria e quente até primeiro atendimento | Pendente |
 | FC-104 | Revisar a aparência no enquadramento de jogo | P2 | `src/scene/glbLoader.js`, iluminação e câmera da cena | FC-101 | Comparação visual e custo registrados | Pendente |
-| FC-105 | Tornar finita a seleção de repetição | P2 | `src/core/caseSelection.js` | — | Casos unitários, duplicados e aleatórios cobertos | Pendente |
+| FC-105 | Tornar finita a seleção de repetição | P2 | `src/core/caseSelection.js` | — | Casos unitários, duplicados e aleatórios cobertos | Concluído |
 | FC-107 | Concretizar correções do PDF e da chegada | P1 | `src/ui/tlac.js`, `src/ui/dsf.js`, `src/scene/patient.js`, respostas e pontuação | FC-101 | Sem resposta antecipada nas opções; marcações avaliadas no relatório; Walk cessa; DSF salva e recuperável; fluxo público conferido | Concluído |
 | FC-108 | Garantir fallback de IA pela NVIDIA | P1 | `src/app.js`, `src/ai/llm.js`, `server/index.mjs` | FC-101 | Modelo local indisponível produz resposta LLM via NVIDIA no jogo; chave só no servidor | Concluído |
 | FC-109 | Corrigir e validar controles touch em tablet | P1 | `src/styles.css`, tela de menu e QA touch público | FC-101 | Botão de tela cheia disponível no menu; fluxo e layout de tablet/celular conferidos na versão pública | Concluído |
@@ -148,3 +148,5 @@ Extraído dos documentos soltos do projeto; a origem está entre parênteses. Os
 - Aceite visual/auditivo e handset físico ainda faltam para encerramento (docs/historico/plan-antes-da-auditoria-20261121.md)
 - Próxima ação: obter parecer clínico identificado, aceites humanos e handset físico para gates aplicáveis (docs/historico/plan-antes-da-auditoria-20261121.md)
 - Não declarar game concluído enquanto algum gate obrigatório faltar; registrar estado como pendente (docs/historico/plan-antes-da-auditoria-20261121.md)
+
+Checkpoint 22/12/2026 — FC-105 e FC-106 concluídos no código local, ainda não publicados. O sorteio de repetição sempre termina, mesmo com caso único ou duplicado. Se o modelo do paciente não carrega, o atendimento não começa, o aviso aparece junto do botão e nova tentativa abre o mesmo caso. FC-102 fica parcial: a cadência foi corrigida e testada por simulação; falta medir em monitor acima de 60 Hz. No layout, dicas e ações deixaram de ficar sob a conversa, o botão de tela cheia deixou de cobrir "Voltar à tela inicial" e os tópicos da anamnese ganharam contraste. Medidas em `evidencias.md`. Próximo passo: publicar em Docker e Vercel na mesma entrega, com autorização.

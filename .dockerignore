@@ -4,6 +4,7 @@ dist
 build
 *.log
 .env
+.env.*
 npm-debug.log*
 ana_work/
 .planning/
