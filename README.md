@@ -134,7 +134,7 @@ Variáveis configuradas no projeto Vercel para Production e Preview:
 - `VITE_DISABLE_TTS_API=1`: usa os clipes locais e `speechSynthesis` no navegador,
   sem solicitar o endpoint de voz que só existe no servidor Docker.
 
-O host `francoscorporation.ddns.net` e o registro No-IP não mudam. No Caddy,
+O host público principal agora é `francoscorp.com.br`; o domínio antigo `francoscorporation.ddns.net` segue aceito como fallback de transição. No Caddy,
 `/game/ufggame/*` usa `game_farma:4174` como primário e `gamefarma.vercel.app:443`
 como contingência. O healthcheck `/healthz`, `lb_policy first` e as tentativas de
 conexão fazem a troca quando o container local está parado. `X-Farma-Original-Host`

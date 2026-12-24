@@ -8,7 +8,7 @@ fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTAINER="${PATIENT_REVIEW_CONTAINER:-game_farma}"
-PUBLIC_BASE="${PATIENT_REVIEW_PUBLIC_BASE:-https://francoscorporation.ddns.net/game/ufggame/}"
+PUBLIC_BASE="${PATIENT_REVIEW_PUBLIC_BASE:-https://francoscorp.com.br/game/ufggame/}"
 RELEASE_ID="$(date -u '+%Y%m%dT%H%M%SZ')"
 ROLLBACK_CONTAINER="${CONTAINER}-review-rollback-${RELEASE_ID}"
 BASE_TAG="game_farma:review-base-${RELEASE_ID}"

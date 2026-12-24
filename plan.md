@@ -1,4 +1,7 @@
 # FarmaCheck | Plano ativo de otimização
+
+**Regra de limpeza:** ao terminar cada tarefa, apague o que você criou para testar ou gerar (temporários, bancos e volumes de teste, contêineres, imagens, builds, capturas, logs) e confira que saiu; reutilize o mesmo banco de teste; nunca apague o que não criou, dados reais, saves, entregas ou o que outra sessão esteja usando.
+
 Atualizado em 01/12/2026. Esta rodada planeja a experiência visual e a jogabilidade do atendimento de Mariana. A base publicada e seus hashes estão no checkpoint de 01/12. O próximo passo proposto é observar uma partida nessa versão. Preservar o elenco, os saves e os assets aprovados.
 
 ## Catálogo e sequência de execução

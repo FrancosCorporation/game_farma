@@ -88,8 +88,8 @@ try {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Origin: 'https://francoscorporation.ddns.net',
-      'X-Farma-Original-Host': 'francoscorporation.ddns.net',
+      Origin: 'https://francoscorp.com.br',
+      'X-Farma-Original-Host': 'francoscorp.com.br',
     },
     body: JSON.stringify({ messages: [{ role: 'user', content: 'test' }] }),
   });

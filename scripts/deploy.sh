@@ -3,7 +3,7 @@
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PUBLIC_URL="${PUB_URL:-https://francoscorporation.ddns.net/game/ufggame/}"
+PUBLIC_URL="${PUB_URL:-https://francoscorp.com.br/game/ufggame/}"
 NETWORK_NAME="${GAME_FARMA_NETWORK:-base_fundation_app_network}"
 CONTAINER_NAME="${GAME_FARMA_CONTAINER_NAME:-game_farma}"
 IMAGE_REPOSITORY="${GAME_FARMA_IMAGE_REPO:-game_farma}"
